@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signed() { return request.auth != null; }
+    function myPid() {
+      return get(/databases/$(db)/documents/members/$(request.auth.uid)).data.pid;
+    }
+
+    function isMember(gid) {
+      return exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
+    }
+
+    // Collegamento dispositivo -> profilo (solo il proprio)
+    match /members/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow create: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['pid', 'code'])
+        && getAfter(/databases/$(db)/documents/recovery/$(request.resource.data.code)).data.pid == request.resource.data.pid;
+      allow update, delete: if false;
+    }
+
+    // Codici di recupero: si leggono solo conoscendo il codice, mai elencare
+    match /recovery/{code} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['pid'])
+        && !exists(/databases/$(db)/documents/profiles/$(request.resource.data.pid))
+        && getAfter(/databases/$(db)/documents/profiles/$(request.resource.data.pid)).data.owner == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Profili: letti dai giocatori autenticati, modificabili solo dal proprietario (solo il nome)
+    match /profiles/{pid} {
+      allow read: if signed();
+      allow create: if signed() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 16;
+      allow update: if signed() && myPid() == pid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 16;
+      allow delete: if false;
+
+      match /secret/{d} {
+        allow read: if signed() && myPid() == pid;
+        allow create: if signed() && getAfter(/databases/$(db)/documents/profiles/$(pid)).data.owner == request.auth.uid;
+        allow update, delete: if false;
+      }
+
+      // Gruppi a cui appartiene il profilo (solo il proprietario)
+      match /joined/{gid} {
+        allow read, delete: if signed() && myPid() == pid;
+        allow create: if signed() && myPid() == pid
+          && request.resource.data.keys().hasOnly(['name']);
+        allow update: if false;
+      }
+    }
+
+    // Gruppi privati: si entra conoscendo il codice (che è l'id del gruppo)
+    match /groups/{gid} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['name', 'ownerPid', 'createdAt'])
+        && request.resource.data.ownerPid == myPid()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow update, delete: if false;
+
+      match /members/{pid} {
+        allow read: if signed()
+          && exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
+        allow create: if signed() && myPid() == pid
+          && existsAfter(/databases/$(db)/documents/groups/$(gid))
+          && request.resource.data.keys().hasOnly(['role', 'joinedAt'])
+          && (request.resource.data.role == 'member'
+              || getAfter(/databases/$(db)/documents/groups/$(gid)).data.ownerPid == pid);
+        allow delete: if signed() && myPid() == pid;
+        allow update: if false;
+      }
+
+      // Partite del gruppo
+      match /games/{gameId} {
+        allow read: if signed() && isMember(gid);
+        allow create: if signed() && isMember(gid)
+          && request.resource.data.organizerPid == myPid()
+          && request.resource.data.status == 'lobby'
+          && request.resource.data.keys().hasOnly(['name', 'mode', 'organizerPid', 'status', 'whenTs', 'rules', 'cfg', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30
+          && request.resource.data.rules.size() <= 30;
+        allow update: if signed() && resource.data.organizerPid == myPid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startedAt'])
+          && request.resource.data.status in ['live', 'cancelled']
+          && (request.resource.data.status == 'cancelled' || resource.data.status == 'lobby');
+        allow delete: if false;
+
+        match /players/{pid} {
+          allow read: if signed() && isMember(gid);
+          allow create: if signed() && myPid() == pid && isMember(gid)
+            && request.resource.data.keys().hasOnly(['joinedAt'])
+            && getAfter(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby';
+          allow delete: if signed() && myPid() == pid;
+          allow update: if false;
+        }
+      }
+    }
+  }
+}
