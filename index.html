@@ -115,7 +115,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 12</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 13</div>
   </div>
 </section>
 
@@ -270,7 +270,12 @@ let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');
 /* identità online (Firebase) con ripiego locale */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 let P={name:ls.get('splash_name')||'',pid:null,code:ls.get('splash_code')||''},FB=null,unsub=null;
-try{if(typeof firebase!=='undefined'&&window.FIREBASE_CONFIG){firebase.initializeApp(window.FIREBASE_CONFIG);FB={a:firebase.auth(),d:firebase.firestore()}}}catch(e){FB=null}
+let FBWHY='';
+try{
+ if(typeof firebase==='undefined')FBWHY='le librerie Firebase non si sono caricate (rete, o blocco dei contenuti del browser)';
+ else if(!window.FIREBASE_CONFIG)FBWHY='il file firebase-config.js non è stato trovato oppure contiene ancora null';
+ else{firebase.initializeApp(window.FIREBASE_CONFIG);FB={a:firebase.auth(),d:firebase.firestore()}}
+}catch(e){FB=null;FBWHY='errore di avvio: '+String(e&&e.message||e).slice(0,120)}
 function paint(){const n=P.name||'Giocatore';$('#nm').textContent=n;$('#av').textContent=n[0].toUpperCase()}
 const modal=(id,on)=>$(id).classList.toggle('on',on);
 const err=e=>toast(e&&e.code==='permission-denied'?'Operazione non permessa dalle regole':'Errore: '+String(e&&e.message||e).slice(0,70));
@@ -308,8 +313,8 @@ $('#obrg').onclick=async()=>{
 };
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
- $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · Firebase non ancora configurato';
- $('#sst').textContent+=' · versione 12';
+ $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
+ $('#sst').textContent+=' · versione 13';
  show('sett');
 }
 $('#me').onclick=sett;
@@ -413,7 +418,7 @@ function watchMembers(){
 function openG(){show('grp');drawG()}
 function drawG(){
  const b=$('#gb');
- if(!FB){b.innerHTML='<div class="card"><label>Firebase non configurato</label><p style="margin:0 0 12px;color:var(--txt)">Gruppo e lobby sono online: finché non incolli la configurazione Firebase in firebase-config.js, qui non si può fare nulla.</p><button class="btn ghost" id="g_set" style="width:100%">CONTROLLA LO STATO</button></div>';return}
+ if(!FB){b.innerHTML='<div class="card"><label>Firebase non configurato</label><p style="margin:0 0 12px;color:var(--txt)">Gruppo e lobby sono online: finché non incolli la configurazione Firebase in firebase-config.js, qui non si può fare nulla.</p><p style="margin:0 0 12px">Motivo: '+esc(FBWHY)+'</p><button class="btn ghost" id="g_set" style="width:100%">CONTROLLA LO STATO</button></div>';return}
  if(!P.pid){b.innerHTML='<div class="card"><p style="margin:0">Crea prima il tuo profilo.</p></div>';return}
  if(!G){b.innerHTML=`<div class="card"><label>Crea un gruppo</label><input id="g_n" maxlength="30" placeholder="Nome del gruppo"><button class="btn" id="g_c" style="width:100%">CREA GRUPPO</button></div><div class="card"><label>Entra con un codice</label><input id="g_j" maxlength="8" placeholder="Codice di invito" autocapitalize="characters" value="${esc(PENDING)}"><button class="btn ghost" id="g_jb" style="width:100%">ENTRA</button></div>`;return}
  b.innerHTML=`<div class="card"><label>Gruppo</label><div style="font:900 24px inherit">${esc(G.name)}</div><label style="margin-top:14px">Codice di invito</label><div style="font:900 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--acc)">${esc(G.id)}</div><div class="btns" style="margin-top:14px"><button class="btn ghost" id="g_s">CONDIVIDI</button><button class="btn ghost" id="g_q">QR</button></div><div id="g_qr" style="display:none;background:#fff;padding:12px;border-radius:14px;width:max-content;margin:14px auto 0"></div></div><div class="card"><label>Partite</label>${GM.length?GM.map(g=>`<div class="row" data-g="${esc(g.id)}" style="cursor:pointer"><span>${esc(g.name)}<small>${esc(g.mode)} · ${g.status==='live'?'IN CORSO':'in lobby'}</small></span><span style="color:var(--acc);font-weight:900">›</span></div>`).join(''):'<p style="margin:0 0 4px">Nessuna partita in programma.</p>'}<button class="btn" id="g_new" style="width:100%;margin-top:10px">NUOVA PARTITA</button></div><div class="card"><label>Giocatori (${MB.length})</label>${MB.map(m=>`<div class="row"><span style="display:flex;align-items:center;gap:10px"><i class="av" style="width:34px;height:34px;font-style:normal">${esc((m.name[0]||'?').toUpperCase())}</i>${esc(m.name)}</span>${m.role==='admin'?'<small style="color:var(--gold);font-weight:800">ADMIN</small>':''}</div>`).join('')}</div><button class="btn ghost" id="g_l" style="width:100%;margin-top:12px">ESCI DAL GRUPPO</button>`;
