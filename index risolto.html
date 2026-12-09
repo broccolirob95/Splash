@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#060b1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SPLASH">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>SPLASH – THE GAME</title>
+<style>
+:root{--bg:#060b1f;--bg2:#0b1538;--blue:#1e6bff;--aqua:#27d3ff;--orange:#ff8a1f;--gold:#ffc83d;--red:#ff3b4e;--green:#2ee07a;--txt:#eaf2ff;--mut:#7f93c9;--acc:var(--aqua)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;font-family:"Avenir Next","Futura","Trebuchet MS",system-ui,sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);background:radial-gradient(120% 60% at 50% 0%,#12307f 0%,transparent 60%),radial-gradient(90% 50% at 100% 100%,#0d2a6b 0%,transparent 70%),var(--bg)}
+.bub{position:fixed;bottom:-40px;border-radius:50%;border:1.5px solid rgba(39,211,255,.25);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.18),rgba(39,211,255,.04));animation:rise linear infinite;pointer-events:none}
+@keyframes rise{to{transform:translateY(-110vh) translateX(20px)}}
+.app{position:relative;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column}
+.view{position:absolute;inset:0;display:none;flex-direction:column;padding:0 18px 16px}
+.view.on{display:flex;animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:scale(.97)}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 4px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo svg{width:30px;height:30px;filter:drop-shadow(0 0 8px rgba(39,211,255,.55))}
+.logo b{display:block;font-size:26px;font-weight:900;font-style:italic;letter-spacing:.02em;line-height:.95;background:linear-gradient(180deg,#fff,var(--aqua) 70%,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;font-size:11px;font-weight:800;letter-spacing:.32em;color:var(--orange)}
+.me{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px 12px 4px 4px;font-weight:700;font-size:14px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--orange),var(--gold));color:#2a1500}
+.wheel{position:relative;height:270px;margin:12px 0 0;perspective:900px;touch-action:none;overflow:hidden;cursor:grab;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.band{display:none}
+.wi{position:absolute;left:0;right:0;top:50%;width:min(74%,300px);height:48px;margin:-24px auto 0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 12px;border-radius:14px;background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);color:#aebce6;font-weight:800;font-size:15px;letter-spacing:.02em;line-height:1.1;white-space:nowrap;will-change:transform,opacity;backface-visibility:hidden}
+.wi .sw{display:block;height:11px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 28%,#05102a),color-mix(in srgb,var(--c) 62%,#05102a),var(--c),color-mix(in srgb,var(--c) 60%,#fff),color-mix(in srgb,var(--c) 25%,#fff))}
+.wi.on{color:#fff;border:2px solid #fff;background:rgba(255,255,255,.15);box-shadow:0 0 22px color-mix(in srgb,var(--acc) 45%,transparent)}
+.info{margin-top:auto;text-align:center}
+.ico{width:64px;height:64px;margin:0 auto 10px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:linear-gradient(145deg,color-mix(in srgb,var(--acc) 35%,#0b1538),#0b1538);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);box-shadow:0 8px 26px color-mix(in srgb,var(--acc) 25%,transparent);transition:.25s}
+.info p{color:var(--mut);font-size:15px;line-height:1.4;min-height:42px;max-width:340px;margin:0 auto 14px}
+.btns{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:16px;padding:16px;font:900 17px/1 inherit;letter-spacing:.06em;color:#04122e;background:linear-gradient(180deg,#7fe6ff,var(--acc));box-shadow:0 6px 0 color-mix(in srgb,var(--acc) 45%,#04122e),0 12px 26px color-mix(in srgb,var(--acc) 30%,transparent);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--acc) 45%,#04122e)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid rgba(255,255,255,.18);box-shadow:none;flex:.8}
+.back{background:none;border:0;color:var(--aqua);font:800 16px inherit;padding:14px 0 2px;text-align:left}
+h2{font-size:22px;font-weight:900;font-style:italic;margin:6px 0}
+.sheet{position:fixed;inset:0;display:none;align-items:flex-end;background:rgba(2,6,20,.7);z-index:9}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-width:520px;margin:0 auto;background:var(--bg2);border:1px solid rgba(255,255,255,.12);border-radius:26px 26px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:22px;font-weight:900;color:var(--sc);margin-bottom:8px}
+.sheet p{color:#c5d3f5;line-height:1.5;font-size:15.5px;margin-bottom:16px}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--orange);color:#2a1500;font-weight:800;padding:12px 18px;border-radius:14px;transition:.25s;z-index:10;text-align:center;max-width:86%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 17px inherit;margin-bottom:12px;-webkit-user-select:text;user-select:text;outline:none}
+input:focus{border-color:var(--aqua)}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;margin-top:12px}
+.card label{font-weight:800;color:var(--mut);font-size:13px;display:block;margin-bottom:8px}
+.card p{color:var(--mut);font-size:13px;margin-top:10px;line-height:1.4}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -18px;padding:0 18px 14px;touch-action:pan-y;min-height:0}
+.card input{margin-bottom:12px}.card input:last-child{margin-bottom:0}
+.stp{display:flex;align-items:center;justify-content:space-between}
+.stp button{width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:900 22px inherit}
+.stp b{font-size:26px;font-weight:900}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:12px;padding:3px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:800 14px inherit;padding:11px;border-radius:10px}
+.seg button.on{background:var(--acc);color:#04122e}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.row span{font-weight:700;font-size:15px}.row small{display:block;color:var(--mut);font-weight:600;font-size:12.5px;margin-top:2px}
+.tg{flex:none;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;border:0;transition:.2s}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tg.on{background:var(--acc)}.tg.on::after{left:23px}.tg:disabled{opacity:.3}
+details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:none}
+#shp{white-space:pre-line}
+.livebadge{color:var(--red);font-weight:900;font-size:13px;letter-spacing:.1em;animation:bl 1.4s infinite}@keyframes bl{50%{opacity:.35}}
+.lbr{position:absolute;left:0;right:0;height:50px;display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.lbr.me{border-color:var(--acc)}.lbr.out{opacity:.4}
+.lbr .rk{width:20px;color:var(--mut);font-weight:900}.lbr .nn{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbr .vv{font-weight:800;font-size:13px;color:var(--mut);white-space:nowrap}.lbr .vv b{color:var(--gold);font-size:17px}
+.av.sm{width:30px;height:30px;font-size:14px;font-style:normal}
+.splash{display:block;margin:6px auto 0;width:min(80%,320px);height:86px;border-radius:43px;border:0;font:900 30px inherit;letter-spacing:.08em;color:#fff;background:radial-gradient(circle at 30% 20%,#9af0ff,var(--aqua) 35%,var(--blue));box-shadow:0 8px 0 #0b3aa8,0 16px 36px rgba(30,107,255,.5);transition:transform .08s,box-shadow .08s}
+.splash:active{transform:translateY(5px);box-shadow:0 3px 0 #0b3aa8}
+.splash:disabled{background:#2a3558;color:#6f7ea8;box-shadow:0 8px 0 #1a2340}
+.tgt{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font:800 17px inherit;margin-bottom:8px;text-align:left}
+.pop{animation:up .4s ease-out;text-align:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--mut);font:800 13.5px inherit;padding:9px 14px;border-radius:99px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#04122e}
+.kvg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:12px}
+.kv b{display:block;font-size:24px;font-weight:900}.kv small{color:var(--mut);font-weight:700;font-size:12.5px}
+.lr{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.lr .nn{flex:1;font-weight:800}.lr .vv{font-weight:900;color:var(--acc)}
+@media (max-height:700px){.wheel{height:230px}}
+@media (prefers-reduced-motion:reduce){.bub{display:none}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head>
+<body>
+<div id="bubs"></div>
+<div class="app">
+
+<section class="view on" id="home">
+  <div class="top">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe6ff"/><stop offset="1" stop-color="#1e6bff"/></linearGradient></defs><path d="M12 2s-7 8-7 13a7 7 0 0014 0c0-5-7-13-7-13z" fill="url(#g)"/><path d="M8.5 15a3.5 3.5 0 003 3.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/></svg>
+      <div><b>SPLASH</b><small>THE GAME</small></div>
+    </div>
+    <div class="me" id="me"><span class="av" id="av">G</span><span id="nm">Giocatore</span></div>
+  </div>
+  <div class="wheel" id="w1"><div class="band"></div></div>
+  <div class="info">
+    <div class="ico" id="i1"></div>
+    <p id="d1"></p>
+    <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
+  </div>
+</section>
+
+<section class="view" id="modes">
+  <button class="back" id="bk">‹ Menu</button>
+  <div class="wheel" id="w2"><div class="band"></div></div>
+  <div class="info">
+    <p id="d2"></p>
+    <div class="btns"><button class="btn ghost" id="rl">REGOLAMENTO</button><button class="btn" id="cf">CONFIGURA PARTITA</button></div>
+  </div>
+</section>
+
+<section class="view" id="grp">
+  <button class="back" id="bk5">‹ Menu</button>
+  <h2>Il tuo gruppo</h2>
+  <div class="scroll" id="gb"></div>
+</section>
+
+<section class="view" id="gm">
+  <button class="back" id="bk6">‹ Gruppo</button>
+  <h2 id="gt"></h2>
+  <div class="scroll" id="gmb"></div>
+</section>
+
+<section class="view" id="live">
+  <div class="top"><button class="back" id="bk7" style="padding:0 12px 0 0;font-size:22px">‹</button><div style="flex:1"><b id="lv_m" style="font:900 20px inherit"></b><div id="lv_t" style="font:800 15px ui-monospace,Menlo,monospace;color:var(--mut)"></div></div><button class="back" id="lv_o" style="display:none;padding:0 12px 0 0">Colpi</button><span class="livebadge">● LIVE</span></div>
+  <div class="scroll" id="lv_b">
+    <div class="card" id="lv_me"></div>
+    <div class="card" id="lv_tm" style="display:none"></div>
+    <div class="card"><label>Classifica</label><div id="lv_lb" style="position:relative"></div></div>
+    <div class="card"><label>Ultimi eventi</label><div id="lv_fd"></div></div>
+  </div>
+  <button class="splash" id="lv_sp">SPLASH</button>
+</section>
+
+<section class="view" id="st">
+  <button class="back" id="bk8">‹ Menu</button>
+  <h2 id="stt"></h2>
+  <div class="scroll" id="sb"></div>
+</section>
+
+<section class="view" id="cfg">
+  <button class="back" id="bk4">‹ Modalità</button>
+  <h2 id="ct"></h2>
+  <div class="scroll" id="cb"></div>
+  <button class="btn" id="cfgo">CREA LOBBY</button>
+</section>
+
+<section class="view" id="sett">
+  <button class="back" id="bk3">‹ Menu</button>
+  <h2>Impostazioni</h2>
+  <div class="card"><label>Nome giocatore</label><input id="sn" maxlength="16"><button class="btn ghost" id="snb" style="width:100%">SALVA NOME</button></div>
+  <div class="card"><label>Codice di recupero</label><div id="sc" style="font:800 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.06em;padding:4px 0 14px">••••-••••-••••</div><button class="btn ghost" id="scb" style="width:100%">MOSTRA CODICE</button><p>Conservalo: serve per ritrovare il profilo su un altro telefono. Non darlo a nessuno.</p></div>
+  <p id="sst" style="color:var(--mut);font-size:13px;text-align:center;margin-top:14px"></p>
+</section>
+
+<section class="view" id="stub">
+  <button class="back" id="bk2">‹ Menu</button>
+  <div style="margin:auto;text-align:center">
+    <div class="ico" id="i3" style="width:84px;height:84px;font-size:42px"></div>
+    <h2 id="t3"></h2>
+    <p style="color:var(--mut);max-width:300px;margin:8px auto 0;line-height:1.45">Questa sezione arriva nei prossimi passi, quando collegheremo i dati online.</p>
+  </div>
+</section>
+
+</div>
+<div class="sheet" id="sh"><div><h3 id="sht"></h3><p id="shp"></p><button class="btn" id="shc" style="width:100%">CHIUDI</button></div></div>
+<div class="sheet" id="ob"><div>
+  <h3 style="color:var(--aqua)">Benvenuto in SPLASH</h3>
+  <p>Scegli il nome che vedranno gli altri giocatori.</p>
+  <input id="obn" maxlength="16" placeholder="Il tuo nome" autocomplete="off">
+  <button class="btn" id="obgo" style="width:100%">CREA PROFILO</button>
+  <button class="back" id="obrec" style="margin-top:8px">Ho già un profilo</button>
+  <span id="obr" style="display:none"><input id="obc" placeholder="Codice XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn ghost" id="obrg" style="width:100%">RECUPERA PROFILO</button></span>
+</div></div>
+<div class="sheet" id="tgs"><div style="max-height:80vh;overflow:auto"><h3 id="tgh" style="color:var(--aqua)">Chi hai colpito?</h3><div id="tgl"></div><button class="btn ghost" id="tgc" style="width:100%;margin-top:6px">CHIUDI</button></div></div>
+<div class="sheet" id="fin"><div style="max-height:86vh;overflow:auto"><div id="fnb"></div><button class="btn" id="fnc" style="width:100%;margin-top:6px">TORNA AL GRUPPO</button></div></div>
+<div class="toast" id="ts"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const MENU=[
+ {n:'Gioca',i:'💦',c:'#27d3ff',d:'Scegli la modalità e prepara una nuova partita.'},
+ {n:'Lobby',i:'👥',c:'#1e6bff',d:'Entra con codice o QR e ritrova gli amici prima del via.'},
+ {n:'Classifiche',i:'🏆',c:'#ffc83d',d:'Kill, K/D, vittorie: chi comanda davvero.'},
+ {n:'Giocatori',i:'🧑‍🤝‍🧑',c:'#ff8a1f',d:'Profili e statistiche di tutto il gruppo.'},
+ {n:'Archivio',i:'🗂️',c:'#2ee07a',d:'Tutte le partite giocate, con la cronologia dei colpi.'},
+ {n:'Impostazioni',i:'⚙️',c:'#8aa0d8',d:'Profilo, avatar, recupero account e preferenze.'}
+];
+const MODES=[
+ {n:'Last Man Standing',c:'#27d3ff',d:'Tutti contro tutti, a vite. Vince l\'ultimo in piedi.',r:'Tutti contro tutti. Ogni giocatore parte con un numero di vite configurabile (di norma 3). Ogni colpo registrato toglie una vita. A zero vite sei eliminato e passi a spettatore. Vince l\'ultimo superstite.'},
+ {n:'Hardcore',c:'#ff3b4e',d:'Una sola vita. Un colpo e sei fuori.',r:'Tutti contro tutti. Una sola vita per giocatore: un colpo comporta l\'eliminazione definitiva. Vince l\'ultimo superstite.'},
+ {n:'Deathmatch',c:'#ff8a1f',d:'Vite illimitate, vince chi fa più punti.',r:'Tutti contro tutti, vite illimitate. Ogni colpo valido assegna un punto. Vince chi ha più punti allo scadere del tempo o chi raggiunge per primo il punteggio obiettivo. Classifica in diretta.'},
+ {n:'Life Stealer',c:'#2ee07a',d:'Colpisci e ruba una vita all\'avversario.',r:'Tutti contro tutti con vite configurabili. Quando colpisci un avversario gli togli una vita e la aggiungi alle tue. A zero vite sei eliminato. Vince l\'ultimo superstite.'},
+ {n:'One vs All',c:'#ff5fa2',d:'Uno contro tutti, con più vite per il singolo.',r:'Un giocatore affronta tutti gli altri e ha più vite. Entrambe le parti possono sparare. Le vite del singolo e quelle degli avversari si impostano separatamente. Il singolo si sceglie a mano o a sorte.'},
+ {n:'Duel',c:'#1e6bff',d:'Uno contro uno, con tabellone a eliminazione.',r:'Sfide uno contro uno. L\'app genera abbinamenti e tabellone: il vincitore di ogni duello passa al turno successivo, fino alla finale. Vite e round configurabili.'},
+ {n:'Wanted',c:'#ffc83d',d:'Un ricercato da colpire. Chi lo prende vince.',r:'Un giocatore è il Wanted: non può sparare e deve evitare di essere colpito. Il primo che lo colpisce vince subito. Se nessuno ci riesce entro il tempo stabilito, vince il Wanted.'},
+ {n:'Team Deathmatch',c:'#4d8dff',d:'Due o più squadre, punti di squadra.',r:'Due o più squadre. Ogni colpo valido dà punti alla squadra. Vince la squadra con più punti allo scadere del tempo o al punteggio obiettivo.'},
+ {n:'Team Survival',c:'#19e0c1',d:'Vite a testa, vince l\'ultima squadra in piedi.',r:'Ogni giocatore ha vite configurabili e a zero è eliminato. Vince l\'ultima squadra con almeno un giocatore attivo.'},
+ {n:'Shared Lives',c:'#9b7bff',d:'Le vite sono di squadra: finite quelle, sei fuori.',r:'Ogni squadra ha un patrimonio comune di vite. Ogni colpo subito ne toglie una dal totale. A zero la squadra è eliminata. Vince l\'ultima rimasta.'},
+ {n:'Infection',c:'#8be31f',d:'Un infetto contro tutti: chi è colpito si infetta.',r:'Si parte con un solo infetto. I sani non possono sparare. Ogni sano colpito diventa infetto e da quel momento può colpire. Vince l\'ultimo sano rimasto.'}
+];
+
+function Wheel(el,items,onSel,onTap){
+ const H=54,N=items.length,nodes=items.map(it=>{const d=document.createElement('div');d.className='wi';d.style.setProperty('--c',it.c);d.innerHTML='<span class="sw"></span><span>'+(it.i?it.i+' ':'')+it.n+'</span>';el.appendChild(d);return d});
+ let pos=0,v=0,drag=false,ly=0,lt=0,sy=0,moved=false,target=null,sel=-1;
+ function render(){
+  const cur=((Math.round(pos)%N)+N)%N;
+  for(let i=0;i<N;i++){
+   let d=((i-pos)%N+N)%N;if(d>N/2)d-=N;
+   const ad=Math.abs(d),n=nodes[i];
+   if(ad>2.5){n.style.opacity=0;continue}
+   const s=1-ad*.1;
+   n.style.transform=`translateY(${d*H}px) rotateX(${-d*18}deg) scale(${s})`;
+   n.style.opacity=Math.max(0,1-ad*.42);
+   n.style.filter=ad>.8?`blur(${(ad*.5).toFixed(1)}px)`:'none';
+   n.classList.toggle('on',i===cur);
+  }
+  if(cur!==sel){sel=cur;if(navigator.vibrate)navigator.vibrate(6);onSel(items[cur],cur)}
+ }
+ function tick(){
+  if(!drag){
+   if(target!==null){const df=target-pos;pos+=df*.2;if(Math.abs(df)<.003){pos=target;target=null}}
+   else if(Math.abs(v)>.002){pos+=v;v*=.95;if(Math.abs(v)<.025){target=Math.round(pos);v=0}}
+  }
+  render();requestAnimationFrame(tick);
+ }
+ el.addEventListener('pointerdown',e=>{drag=true;moved=false;target=null;v=0;ly=sy=e.clientY;lt=performance.now();el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{
+  if(!drag)return;const t=performance.now(),dy=e.clientY-ly,dt=Math.max(1,t-lt);
+  if(Math.abs(e.clientY-sy)>6)moved=true;
+  pos-=dy/H;v=.6*(-dy/H)/(dt/16.7)+.4*v;ly=e.clientY;lt=t;
+ });
+ const end=e=>{
+  if(!drag)return;drag=false;
+  if(!moved){
+   const r=el.getBoundingClientRect(),off=e.clientY-(r.top+r.height/2);
+   if(Math.abs(off)<H*.55){onTap&&onTap();target=Math.round(pos)}
+   else target=Math.round(pos)+(off>0?1:-1)*(Math.abs(off)>H*1.5?2:1);
+   v=0;
+  }else if(performance.now()-lt>90)v=0;
+ };
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+ pos=0;tick();
+}
+
+/* ambiente */
+for(let i=0;i<9;i++){const b=document.createElement('i');b.className='bub';const s=8+Math.random()*30;b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;$('#bubs').appendChild(b)}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
+let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* identità online (Firebase) con ripiego locale */
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let P={name:ls.get('splash_name')||'',pid:null,code:ls.get('splash_code')||''},FB=null,unsub=null;
+try{if(typeof firebase!=='undefined'&&window.FIREBASE_CONFIG){firebase.initializeApp(window.FIREBASE_CONFIG);FB={a:firebase.auth(),d:firebase.firestore()}}}catch(e){FB=null}
+function paint(){const n=P.name||'Giocatore';$('#nm').textContent=n;$('#av').textContent=n[0].toUpperCase()}
+const modal=(id,on)=>$(id).classList.toggle('on',on);
+const err=e=>toast(e&&e.code==='permission-denied'?'Operazione non permessa dalle regole':'Errore: '+String(e&&e.message||e).slice(0,70));
+function rcode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(12));let s='';b.forEach((x,i)=>{s+=a[x%32];if(i%4==3&&i<11)s+='-'});return s}
+function watch(pid){unsub&&unsub();unsub=FB.d.doc('profiles/'+pid).onSnapshot(s=>{if(s.exists){P.pid=pid;P.name=s.data().name;if(!unJ)watchGroups();ls.set('splash_name',P.name);paint();modal('#ob',false)}},err)}
+function boot(){
+ paint();
+ if(!FB){if(!P.name)modal('#ob',true);return}
+ FB.a.onAuthStateChanged(async u=>{
+  if(!u){FB.a.signInAnonymously().catch(err);return}
+  try{const m=await FB.d.doc('members/'+u.uid).get();m.exists?watch(m.data().pid):modal('#ob',true)}catch(e){err(e)}
+ });
+}
+$('#obgo').onclick=async()=>{
+ const n=$('#obn').value.trim().slice(0,16);if(!n){toast('Scrivi un nome');return}
+ if(!FB){P.name=n;ls.set('splash_name',n);paint();modal('#ob',false);return}
+ try{
+  const u=FB.a.currentUser,pid=FB.d.collection('profiles').doc().id,code=rcode(),b=FB.d.batch(),D=p=>FB.d.doc(p);
+  b.set(D('profiles/'+pid),{name:n,owner:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  b.set(D('recovery/'+code),{pid});
+  b.set(D('members/'+u.uid),{pid,code});
+  b.set(D('profiles/'+pid+'/secret/main'),{code});
+  await b.commit();P.code=code;ls.set('splash_code',code);watch(pid);
+ }catch(e){err(e)}
+};
+$('#obrec').onclick=()=>{$('#obr').style.display='block'};
+$('#obrg').onclick=async()=>{
+ if(!FB){toast('Per recuperare serve Firebase');return}
+ const c=$('#obc').value.trim().toUpperCase();
+ try{
+  const r=await FB.d.doc('recovery/'+c).get();if(!r.exists){toast('Codice non valido');return}
+  const pid=r.data().pid;await FB.d.doc('members/'+FB.a.currentUser.uid).set({pid,code:c});
+  P.code=c;ls.set('splash_code',c);watch(pid);
+ }catch(e){err(e)}
+};
+function sett(){
+ $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
+ $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · Firebase non ancora configurato';
+ show('sett');
+}
+$('#me').onclick=sett;
+$('#bk3').onclick=()=>home();
+$('#snb').onclick=async()=>{
+ const n=$('#sn').value.trim().slice(0,16);if(!n)return;
+ if(FB&&P.pid){try{await FB.d.doc('profiles/'+P.pid).update({name:n});toast('Nome salvato')}catch(e){err(e)}}
+ else{P.name=n;ls.set('splash_name',n);paint();toast('Nome salvato')}
+};
+$('#scb').onclick=async()=>{
+ if(!P.code&&FB&&P.pid){try{const d=await FB.d.doc('profiles/'+P.pid+'/secret/main').get();if(d.exists)P.code=d.data().code}catch(e){}}
+ $('#sc').textContent=P.code||'Non disponibile';
+};
+
+/* menu principale */
+let m;
+Wheel($('#w1'),MENU,it=>{m=it;document.documentElement.style.setProperty('--acc',it.c);$('#i1').textContent=it.i;$('#d1').textContent=it.d},()=>$('#go1').click());
+$('#go1').onclick=()=>{
+ if(m.n==='Gioca'){show('modes');document.documentElement.style.setProperty('--acc',md.c)}
+ else if(m.n==='Impostazioni')sett();
+ else if(m.n==='Lobby')openG();
+ else if(['Classifiche','Giocatori','Archivio'].includes(m.n)){ST_.k={Classifiche:'lb',Giocatori:'pl',Archivio:'arc'}[m.n];ST_.mode='';show('st');drawSt()}
+ else{$('#i3').textContent=m.i;$('#t3').textContent=m.n;show('stub')}
+};
+/* modalità */
+let md=MODES[0];
+Wheel($('#w2'),MODES,it=>{md=it;document.documentElement.style.setProperty('--acc',it.c);$('#d2').textContent=it.d});
+function home(){show('home');document.documentElement.style.setProperty('--acc',m.c)}
+$('#bk').onclick=home;$('#bk2').onclick=home;
+$('#rl').onclick=()=>{$('#sht').textContent=md.n;$('#shp').textContent=md.r;$('#sh').style.setProperty('--sc',md.c);$('#sh').classList.add('on')};
+$('#shc').onclick=()=>$('#sh').classList.remove('on');
+$('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
+
+/* configurazione partita */
+const CF={'Last Man Standing':['vite'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.'],'Deathmatch':['dur','goal','rank'],'Life Stealer':['vite'],'One vs All':['viteS','viteA','role:Giocatore singolo'],'Duel':['vite','round'],'Wanted':['dur','role:Wanted'],'Team Deathmatch':['teams','compo','dur','goal','rank','ff'],'Team Survival':['teams','compo','vite','ff'],'Shared Lives':['teams','compo','viteT','ff'],'Infection':['role:Primo infetto']};
+const ST={vite:['Vite per giocatore',3,1,10,''],viteS:['Vite del giocatore singolo',6,1,30,''],viteA:['Vite di ogni avversario',3,1,10,''],viteT:['Vite comuni per squadra',10,1,50,''],round:['Round',1,1,9,''],teams:['Numero di squadre',2,2,6,''],dur:['Durata',15,5,120,' min'],goal:['Punteggio obiettivo',10,3,100,' pt']};
+const SEG={compo:['Composizione squadre',['Casuale','Manuale']]};
+let CV={},CS={},CT={};
+const seg=(id,l,o)=>`<div class="card"><label>${l}</label><div class="seg" id="${id}">${o.map((x,i)=>`<button data-v="${x}" class="${i?'':'on'}">${x}</button>`).join('')}</div></div>`;
+const tg=(id,t,sub,on,dis)=>`<div class="row"><span>${t}${sub?`<small>${sub}</small>`:''}</span><button class="tg ${on?'on':''}" id="${id}" ${dis?'disabled':''}></button></div>`;
+function openCfg(){
+ CV={};CT={};const k=CF[md.n]||[];
+ $('#ct').textContent=md.n;
+ let h=`<div class="card"><label>Nome partita</label><input id="c_n" maxlength="30" placeholder="Es. Sfida del sabato"><label>Data e ora di inizio</label><div style="display:flex;gap:8px"><input type="date" id="c_d"><input type="time" id="c_t"></div><label>Area di gioco concordata</label><input id="c_a" maxlength="60" placeholder="Es. parco recintato, lontano dalla strada"></div>`;
+ k.forEach(x=>{
+  if(ST[x]){const[a,v,,,u]=ST[x];CV[x]=v;h+=`<div class="card"><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}
+  else if(x==='compo')h+=seg('c_compo','Composizione squadre',['Casuale','Manuale']);
+  else if(x.startsWith('role:'))h+=seg('c_role','Scelta: '+x.slice(5),['Casuale','Manuale']);
+  else if(x.startsWith('note:'))h+=`<div class="card"><p style="margin:0;color:var(--txt)">${x.slice(5)}</p></div>`;
+ });
+ const opt=[];
+ if(k.includes('rank'))opt.push(tg('c_rank','Classifica visibile in partita','',true));
+ if(k.includes('ff'))opt.push(tg('c_ff','Fuoco amico','Un colpo a un compagno conta come valido',false));
+ h+=`<details class="card" open><summary>Regole opzionali</summary><div style="margin-top:8px">${opt.join('')||'<p>Nessuna regola opzionale definita per questa modalità.</p>'}</div></details>`;
+ h+=`<details class="card"><summary>Altre regole · da definire insieme</summary><div style="margin-top:8px">${['Respawn','Vite nascoste','Immunità temporanea dopo un colpo','Vite aggiuntive','Punti bonus','Penalità','Round multipli'].map((t,i)=>tg('x'+i,t,'',false,true)).join('')}</div></details>`;
+ $('#cb').innerHTML=h;$('#cb').scrollTop=0;show('cfg');
+}
+$('#cb').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.s){const x=b.dataset.s,[,,mn,mx,u]=ST[x];CV[x]=Math.min(mx,Math.max(mn,CV[x]+ +b.dataset.d*(x==='dur'?5:1)));$('#c_'+x).textContent=CV[x]+u}
+ else if(b.parentElement.classList.contains('seg')){b.parentElement.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))}
+ else if(b.classList.contains('tg')&&!b.disabled)b.classList.toggle('on');
+ if(navigator.vibrate)navigator.vibrate(5);
+});
+$('#bk4').onclick=()=>show('modes');
+$('#cf').onclick=openCfg;
+$('#cfgo').onclick=()=>{
+ const L=['Modalità: '+md.n],g=i=>($('#'+i)||{}).value||'';
+ L.push('Nome: '+(g('c_n')||'senza nome'));
+ L.push('Inizio: '+(g('c_d')||'da stabilire')+(g('c_t')?' alle '+g('c_t'):''));
+ L.push('Area: '+(g('c_a')||'da concordare'));
+ Object.keys(CV).forEach(x=>L.push(ST[x][0]+': '+CV[x]+ST[x][4]));
+ document.querySelectorAll('#cb .seg').forEach(q=>L.push(q.previousElementSibling.textContent+': '+q.querySelector('.on').dataset.v));
+ ['c_rank','c_ff'].forEach(i=>{const e=$('#'+i);if(e)L.push((i==='c_ff'?'Fuoco amico':'Classifica visibile')+': '+(e.classList.contains('on')?'sì':'no'))});
+ ls.set('splash_draft',JSON.stringify({mode:md.n,rules:L}));
+ if(FB&&G&&P.pid){createGame(L);return}
+ $('#sht').textContent='Regole della partita';$('#shp').textContent=L.join('\n')+'\n\nPer creare la partita online entra prima in un gruppo da LOBBY.';
+ $('#sh').style.setProperty('--sc',md.c);$('#sh').classList.add('on');
+};
+
+/* gruppo privato */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PENDING=(new URLSearchParams(location.search).get('g')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+let G=null,MB=[],unJ=null,unM=null,pShown=false,GM=[],unGm=null,CUR=null,PL=[],unP=null;
+const SV=()=>firebase.firestore.FieldValue.serverTimestamp();
+function gcode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(x=>a[x%32]).join('')}
+function watchGroups(){
+ unJ=FB.d.collection('profiles/'+P.pid+'/joined').onSnapshot(q=>{
+  const d=q.docs[0];G=d?{id:d.id,name:d.data().name}:null;watchMembers();watchGames();watchEnded();
+  if(!G&&PENDING&&!pShown){pShown=true;openG()}else if($('#grp').classList.contains('on'))drawG();
+ },err);
+}
+function watchMembers(){
+ unM&&unM();unM=null;MB=[];if(!G)return;
+ unM=FB.d.collection('groups/'+G.id+'/members').onSnapshot(async q=>{
+  const ids=q.docs.map(d=>({pid:d.id,role:d.data().role}));
+  MB=await Promise.all(ids.map(async m=>{try{const p=await FB.d.doc('profiles/'+m.pid).get();return{...m,name:p.exists?p.data().name:'?'}}catch(e){return{...m,name:'?'}}}));
+  if($('#grp').classList.contains('on'))drawG();
+ },err);
+}
+function openG(){show('grp');drawG()}
+function drawG(){
+ const b=$('#gb');
+ if(!FB){b.innerHTML='<div class="card"><label>Firebase non configurato</label><p style="margin:0 0 12px;color:var(--txt)">Gruppo e lobby sono online: finché non incolli la configurazione Firebase in firebase-config.js, qui non si può fare nulla.</p><button class="btn ghost" id="g_set" style="width:100%">CONTROLLA LO STATO</button></div>';return}
+ if(!P.pid){b.innerHTML='<div class="card"><p style="margin:0">Crea prima il tuo profilo.</p></div>';return}
+ if(!G){b.innerHTML=`<div class="card"><label>Crea un gruppo</label><input id="g_n" maxlength="30" placeholder="Nome del gruppo"><button class="btn" id="g_c" style="width:100%">CREA GRUPPO</button></div><div class="card"><label>Entra con un codice</label><input id="g_j" maxlength="8" placeholder="Codice di invito" autocapitalize="characters" value="${esc(PENDING)}"><button class="btn ghost" id="g_jb" style="width:100%">ENTRA</button></div>`;return}
+ b.innerHTML=`<div class="card"><label>Gruppo</label><div style="font:900 24px inherit">${esc(G.name)}</div><label style="margin-top:14px">Codice di invito</label><div style="font:900 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--acc)">${esc(G.id)}</div><div class="btns" style="margin-top:14px"><button class="btn ghost" id="g_s">CONDIVIDI</button><button class="btn ghost" id="g_q">QR</button></div><div id="g_qr" style="display:none;background:#fff;padding:12px;border-radius:14px;width:max-content;margin:14px auto 0"></div></div><div class="card"><label>Partite</label>${GM.length?GM.map(g=>`<div class="row" data-g="${esc(g.id)}" style="cursor:pointer"><span>${esc(g.name)}<small>${esc(g.mode)} · ${g.status==='live'?'IN CORSO':'in lobby'}</small></span><span style="color:var(--acc);font-weight:900">›</span></div>`).join(''):'<p style="margin:0 0 4px">Nessuna partita in programma.</p>'}<button class="btn" id="g_new" style="width:100%;margin-top:10px">NUOVA PARTITA</button></div><div class="card"><label>Giocatori (${MB.length})</label>${MB.map(m=>`<div class="row"><span style="display:flex;align-items:center;gap:10px"><i class="av" style="width:34px;height:34px;font-style:normal">${esc((m.name[0]||'?').toUpperCase())}</i>${esc(m.name)}</span>${m.role==='admin'?'<small style="color:var(--gold);font-weight:800">ADMIN</small>':''}</div>`).join('')}</div><button class="btn ghost" id="g_l" style="width:100%;margin-top:12px">ESCI DAL GRUPPO</button>`;
+}
+function qr(el,t){
+ const go=()=>{el.innerHTML='';new QRCode(el,{text:t,width:180,height:180,colorDark:'#04122e',colorLight:'#ffffff'})};
+ if(window.QRCode)go();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=go;document.head.appendChild(s)}
+}
+$('#gb').addEventListener('click',async e=>{
+ const gr=e.target.closest('[data-g]');if(gr){openGM(gr.dataset.g);return}
+ const id=(e.target.closest('button')||{}).id;if(!id)return;
+ if(id==='g_set'){sett();return}
+ const D=p=>FB.d.doc(p);
+ try{
+  if(id==='g_c'){
+   const n=$('#g_n').value.trim().slice(0,30);if(!n){toast('Scrivi un nome per il gruppo');return}
+   const gid=gcode(),b=FB.d.batch();
+   b.set(D('groups/'+gid),{name:n,ownerPid:P.pid,createdAt:SV()});
+   b.set(D(`groups/${gid}/members/${P.pid}`),{role:'admin',joinedAt:SV()});
+   b.set(D(`profiles/${P.pid}/joined/${gid}`),{name:n});await b.commit();
+  }else if(id==='g_jb'){
+   const c=$('#g_j').value.trim().toUpperCase(),g=await D('groups/'+c).get();
+   if(!g.exists){toast('Codice non valido');return}
+   const b=FB.d.batch();
+   b.set(D(`groups/${c}/members/${P.pid}`),{role:'member',joinedAt:SV()});
+   b.set(D(`profiles/${P.pid}/joined/${c}`),{name:g.data().name});await b.commit();
+  }else if(id==='g_s'){
+   const link=location.origin+location.pathname+'?g='+G.id,txt='Entra nel mio gruppo SPLASH con il codice '+G.id;
+   if(navigator.share)navigator.share({title:'SPLASH',text:txt,url:link}).catch(()=>{});
+   else{await navigator.clipboard.writeText(txt+' '+link);toast('Link copiato')}
+  }else if(id==='g_q'){
+   const q=$('#g_qr');q.style.display=q.style.display==='none'?'block':'none';
+   if(q.style.display==='block')qr(q,location.origin+location.pathname+'?g='+G.id);
+  }else if(id==='g_new'){
+   show('modes');document.documentElement.style.setProperty('--acc',md.c);
+  }else if(id==='g_l'){
+   if(!confirm('Vuoi uscire dal gruppo?'))return;
+   const b=FB.d.batch();b.delete(D(`groups/${G.id}/members/${P.pid}`));b.delete(D(`profiles/${P.pid}/joined/${G.id}`));await b.commit();
+  }
+ }catch(x){err(x)}
+});
+$('#bk5').onclick=()=>home();
+/* partite e lobby */
+function watchGames(){
+ unGm&&unGm();unGm=null;GM=[];if(!G)return;
+ unGm=FB.d.collection('groups/'+G.id+'/games').where('status','in',['lobby','live']).onSnapshot(q=>{
+  GM=q.docs.map(d=>({id:d.id,...d.data()}));
+  if($('#grp').classList.contains('on'))drawG();
+  if($('#gm').classList.contains('on'))drawGM();
+  if($('#live').classList.contains('on'))drawLive();
+ },err);
+}
+async function createGame(L){
+ const d=$('#c_d').value,t=$('#c_t').value;let ts=d?new Date(d+'T'+(t||'00:00')).getTime():null;if(isNaN(ts))ts=null;
+ const cfg={};Object.keys(CV).forEach(x=>cfg[x]=CV[x]);
+ document.querySelectorAll('#cb .seg').forEach(q=>cfg[q.id.slice(2)]=q.querySelector('.on').dataset.v);
+ ['c_rank','c_ff'].forEach(i=>{const e=$('#'+i);if(e)cfg[i.slice(2)]=e.classList.contains('on')});
+ const id=FB.d.collection('groups/'+G.id+'/games').doc().id,b=FB.d.batch();
+ b.set(FB.d.doc(`groups/${G.id}/games/${id}`),{name:($('#c_n').value.trim()||md.n).slice(0,30),mode:md.n,organizerPid:P.pid,status:'lobby',whenTs:ts,rules:L,cfg,createdAt:SV()});
+ b.set(FB.d.doc(`groups/${G.id}/games/${id}/players/${P.pid}`),{joinedAt:SV()});
+ try{await b.commit();toast('Partita creata');openGM(id)}catch(e){err(e)}
+}
+function openGM(id){
+ CUR=id;PL=[];unP&&unP();
+ unP=FB.d.collection(`groups/${G.id}/games/${id}/players`).onSnapshot(q=>{PL=q.docs.map(d=>d.id);drawGM();if($('#live').classList.contains('on'))drawLive()},err);
+ show('gm');drawGM();
+}
+function drawGM(){
+ const g=GM.find(x=>x.id===CUR),b=$('#gmb');
+ if(!g){$('#gt').textContent='Partita';b.innerHTML='<div class="card"><p style="margin:0">Questa partita non è più disponibile.</p></div>';return}
+ const c=(MODES.find(x=>x.n===g.mode)||{c:'#27d3ff'}).c;document.documentElement.style.setProperty('--acc',c);
+ const nm=p=>esc((MB.find(m=>m.pid===p)||{}).name||'?'),mine=PL.includes(P.pid),org=g.organizerPid===P.pid;
+ $('#gt').textContent=g.name;
+ const when=g.whenTs?new Date(g.whenTs).toLocaleString('it-IT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Orario da stabilire';
+ let h=`<div class="card"><label>${esc(g.mode)}</label><div style="font:800 15px inherit">Organizzatore: ${nm(g.organizerPid)}</div><div style="font:800 15px inherit;margin-top:6px">${esc(when)}</div>${g.whenTs?'<div id="gm_cd" style="font:900 30px/1.2 ui-monospace,Menlo,monospace;color:var(--acc);margin-top:8px"></div>':''}${g.status==='live'?'<p style="color:var(--green);font-weight:800">PARTITA AVVIATA · la schermata LIVE arriva nel prossimo passo</p>':''}</div>`;
+ h+=`<div class="card"><label>Regole attive</label>${(g.rules||[]).filter(x=>!x.startsWith('Modalità')&&!x.startsWith('Nome')).map(x=>`<div style="padding:4px 0;font-size:14.5px">${esc(x)}</div>`).join('')}</div>`;
+ h+=`<div class="card"><label>Iscritti (${PL.length})</label>${PL.map(p=>`<div class="row"><span style="display:flex;align-items:center;gap:10px"><i class="av" style="width:34px;height:34px;font-style:normal">${nm(p)[0]||'?'}</i>${nm(p)}</span>${p===g.organizerPid?'<small style="color:var(--gold);font-weight:800">ORGANIZZATORE</small>':''}</div>`).join('')}</div>`;
+ if(g.status==='lobby'){
+  if(org&&SPEC[g.mode]&&(g.cfg||{}).role==='Manuale')h+=`<div class="card"><label>${SPEC[g.mode]} (scelta manuale)</label><div class="chips" style="padding-bottom:0">${PL.map(p=>`<button class="chip ${SEL[CUR]===p?'on':''}" data-sp="${esc(p)}">${nm(p)}</button>`).join('')}</div></div>`;
+  if(org&&g.status==='lobby'&&TEAMM.includes(g.mode)){const n=(g.cfg||{}).teams||2,m=TSEL[CUR]||{};h+=(g.cfg||{}).compo==='Manuale'?`<div class="card"><label>Squadre (tocca per cambiare)</label>${PL.map(p=>`<div class="row"><span>${nm(p)}</span><button class="chip on" data-tp="${esc(p)}" style="background:${m[p]===undefined?'rgba(255,255,255,.1)':TEAMS[m[p]][1]};color:${m[p]===undefined?'#fff':'#04122e'}">${m[p]===undefined?'Scegli':TEAMS[m[p]][0]}</button></div>`).join('')}</div>`:`<div class="card"><label>Squadre</label><p style="margin:0">${n} squadre, assegnate a sorte all'avvio.</p></div>`}
+  h+=`<button class="btn" id="gm_j" style="width:100%;margin-top:12px">${mine?'ESCI DALLA PARTITA':'ISCRIVITI'}</button>`;
+  if(org)h+=`<button class="btn" id="gm_s" style="width:100%;margin-top:14px;background:linear-gradient(180deg,#7dffb0,var(--green))">AVVIA PARTITA</button>`;
+ }
+ if(g.status==='live'&&mine)h+=`<button class="btn" id="gm_e" style="width:100%;margin-top:12px">ENTRA IN PARTITA</button>`;
+ if(org)h+=`<button class="btn ghost" id="gm_x" style="width:100%;margin-top:14px">ANNULLA PARTITA</button>`;
+ b.innerHTML=h;
+ if(g.status==='live'&&mine&&autoFor!==CUR&&$('#gm').classList.contains('on')){autoFor=CUR;openLive()}
+}
+$('#gmb').addEventListener('click',async e=>{
+ const tp=e.target.closest('[data-tp]');if(tp){const m=TSEL[CUR]=TSEL[CUR]||{},n=((GM.find(x=>x.id===CUR)||{}).cfg||{}).teams||2,c=m[tp.dataset.tp];m[tp.dataset.tp]=c===undefined?0:(c+1)%n;drawGM();return}
+ const pk=e.target.closest('[data-sp]');if(pk){SEL[CUR]=pk.dataset.sp;drawGM();return}
+ const id=(e.target.closest('button')||{}).id;if(!id)return;
+ const g=GM.find(x=>x.id===CUR);if(!g)return;
+ const gp=FB.d.doc(`groups/${G.id}/games/${CUR}`),me=FB.d.doc(`groups/${G.id}/games/${CUR}/players/${P.pid}`);
+ try{
+  if(id==='gm_j'){PL.includes(P.pid)?await me.delete():await me.set({joinedAt:SV()})}
+  else if(id==='gm_s'){if(!PLAYABLE.includes(g.mode)){toast('Questa modalità non è ancora giocabile');return}if(PL.length<2){toast('Servono almeno 2 giocatori');return}const pay=startPayload(g);if(!pay)return;await gp.update(pay)}
+  else if(id==='gm_e'){openLive()}
+  else if(id==='gm_x'){if(confirm('Vuoi annullare la partita?')){await gp.update({status:'cancelled'});show('grp');drawG()}}
+ }catch(x){err(x)}
+});
+$('#bk6').onclick=()=>{unP&&unP();unP=null;show('grp');drawG()};
+
+/* motore di gioco: stato calcolato dal registro dei colpi */
+const PLAYABLE=['Deathmatch','Last Man Standing','Hardcore','Life Stealer','Wanted','One vs All','Infection','Team Deathmatch','Team Survival','Shared Lives'],SPEC={'Wanted':'Wanted','One vs All':'Giocatore singolo','Infection':'Primo infetto'},SEL={},TSEL={};
+let SH=[],unS=null,LG=null,endWritten=false,finShown=false,spLock=false,seen=new Set(),first=true,autoFor=null;
+const nmOf=p=>(MB.find(m=>m.pid===p)||{}).name||'?';
+const gms=g=>g.startedAt&&g.startedAt.toMillis?g.startedAt.toMillis():Date.now();
+const TEAMS=[['Rossa','#ff3b4e'],['Blu','#1e6bff'],['Verde','#2ee07a'],['Gialla','#ffc83d'],['Viola','#9b7bff'],['Arancione','#ff8a1f']],TIMED=['Deathmatch','Wanted','Team Deathmatch'],TEAMM=['Team Deathmatch','Team Survival','Shared Lives'];
+function fold(g,pl,shots){
+ const cfg=g.cfg||{},M=g.mode,sp=g.special,T=g.teams||{},ff=!!cfg.ff,L0=M==='Hardcore'?1:(cfg.vite||3),st=gms(g),dur=TIMED.includes(M)?(cfg.dur||15)*60000:0,end=dur?st+dur:Infinity,S={},TP={},TE=new Set(),feed=[];
+ const tms=[...new Set(pl.map(p=>T[p]).filter(x=>x!==undefined))],mem=t=>pl.filter(p=>T[p]===t);
+ let ended=null;
+ pl.forEach(p=>S[p]={lives:M==='One vs All'?(p===sp?(cfg.viteS||6):(cfg.viteA||3)):L0,kills:0,hits:0,pts:0,out:false,inf:M==='Infection'&&p===sp});
+ tms.forEach(t=>TP[t]=M==='Shared Lives'?(cfg.viteT||10):0);
+ for(const s of shots){
+  if(s.void||ended||s.ms>end)continue;
+  const a=S[s.by],t=S[s.target];if(!a||!t||s.by===s.target)continue;
+  const line=nmOf(s.by)+' ha colpito '+nmOf(s.target),same=T[s.by]!==undefined&&T[s.by]===T[s.target];
+  if(M==='Deathmatch'){
+   a.kills++;a.pts++;t.hits++;feed.push({ms:s.ms,text:line});
+   if(a.pts>=(cfg.goal||10))ended={reason:'goal',winners:[s.by],ms:s.ms};
+  }else if(M==='Wanted'){
+   if(s.by===sp||s.target!==sp)continue;
+   a.kills++;t.hits++;feed.push({ms:s.ms,text:line});ended={reason:'wanted',winners:[s.by],ms:s.ms};
+  }else if(M==='One vs All'){
+   if(a.out||t.out||((s.by===sp)===(s.target===sp)))continue;
+   a.kills++;t.hits++;t.lives--;feed.push({ms:s.ms,text:line});
+   if(t.lives<=0){t.out=true;feed.push({ms:s.ms,text:nmOf(s.target)+' è stato eliminato'})}
+   if(S[sp].out)ended={reason:'oneout',winners:pl.filter(p=>p!==sp),ms:s.ms};
+   else if(pl.filter(p=>p!==sp).every(p=>S[p].out))ended={reason:'allout',winners:[sp],ms:s.ms};
+  }else if(M==='Infection'){
+   if(!a.inf||t.inf)continue;
+   a.kills++;t.hits++;t.inf=true;feed.push({ms:s.ms,text:line});feed.push({ms:s.ms,text:nmOf(s.target)+' è stato infettato'});
+   const sani=pl.filter(p=>!S[p].inf);if(sani.length===1)ended={reason:'lastsano',winners:sani,ms:s.ms};
+  }else if(M==='Team Deathmatch'){
+   if(same&&!ff)continue;
+   a.kills++;t.hits++;if(!same)TP[T[s.by]]++;feed.push({ms:s.ms,text:line});
+   if(TP[T[s.by]]>=(cfg.goal||10))ended={reason:'goal',winners:mem(T[s.by]),ms:s.ms};
+  }else if(M==='Team Survival'){
+   if(a.out||t.out||(same&&!ff))continue;
+   a.kills++;t.hits++;t.lives--;feed.push({ms:s.ms,text:line});
+   if(t.lives<=0){t.out=true;feed.push({ms:s.ms,text:nmOf(s.target)+' è stato eliminato'})}
+   const al=tms.filter(x=>mem(x).some(p=>!S[p].out));if(al.length===1)ended={reason:'tlast',winners:mem(al[0]),ms:s.ms};
+  }else if(M==='Shared Lives'){
+   if(a.out||t.out||(same&&!ff))continue;
+   a.kills++;t.hits++;const tt=T[s.target];TP[tt]--;feed.push({ms:s.ms,text:line});
+   if(TP[tt]<=0){TE.add(tt);mem(tt).forEach(p=>S[p].out=true);feed.push({ms:s.ms,text:'Squadra '+TEAMS[tt][0]+' eliminata'})}
+   const al=tms.filter(x=>!TE.has(x));if(al.length===1)ended={reason:'tlast',winners:mem(al[0]),ms:s.ms};
+  }else{
+   if(a.out||t.out)continue;
+   a.kills++;t.hits++;t.lives--;if(M==='Life Stealer')a.lives++;
+   feed.push({ms:s.ms,text:line});
+   if(t.lives<=0){t.out=true;feed.push({ms:s.ms,text:nmOf(s.target)+' è stato eliminato'})}
+   const al=pl.filter(p=>!S[p].out);if(al.length===1)ended={reason:'last',winners:al,ms:s.ms};
+  }
+ }
+ if(!ended&&dur&&Date.now()>end){
+  if(M==='Wanted')ended={reason:'wtime',winners:[sp],ms:end};
+  else if(M==='Team Deathmatch'){const mx=Math.max(...tms.map(t=>TP[t])),top=tms.filter(t=>TP[t]===mx);ended={reason:'time',winners:top.flatMap(mem),ms:end,tie:top.length>1}}
+  else{const mx=Math.max(...pl.map(p=>S[p].pts)),w=pl.filter(p=>S[p].pts===mx);ended={reason:'time',winners:w,ms:end,tie:w.length>1}}
+ }
+ return{S,feed,ended,st,TP,TE};
+}
+function sortPl(S,M,sp){
+ const k=Object.keys(S),byK=(a,b)=>S[b].kills-S[a].kills||S[a].hits-S[b].hits;
+ if(M==='Deathmatch')k.sort((a,b)=>S[b].pts-S[a].pts||byK(a,b));
+ else if(M==='Team Deathmatch'||M==='Shared Lives'||M==='Wanted')k.sort(byK);
+ else if(M==='Infection')k.sort((a,b)=>S[a].inf-S[b].inf||byK(a,b));
+ else k.sort((a,b)=>S[a].out-S[b].out||S[b].lives-S[a].lives||S[b].kills-S[a].kills);
+ if(M==='Wanted'||M==='One vs All'){const i=k.indexOf(sp);if(i>0){k.splice(i,1);k.unshift(sp)}}
+ return k;
+}
+function validTargets(g,S,me){
+ const M=g.mode,sp=g.special,T=g.teams||{},ff=!!(g.cfg||{}).ff,ids=Object.keys(S);
+ if(!S[me]||S[me].out)return[];
+ if(M==='Wanted')return me===sp?[]:[sp];
+ if(M==='One vs All')return me===sp?ids.filter(p=>p!==sp&&!S[p].out):(S[sp].out?[]:[sp]);
+ if(M==='Infection')return S[me].inf?ids.filter(p=>!S[p].inf):[];
+ if(g.teams)return ids.filter(p=>p!==me&&!S[p].out&&(ff||T[p]!==T[me]));
+ return ids.filter(p=>p!==me&&!S[p].out);
+}
+function vvTxt(M,s,p,sp){
+ if(M==='Deathmatch')return`<b>${s.pts}</b> pt · ${s.kills}K ${s.hits}D`;
+ if(M==='Wanted')return p===sp?'<b>WANTED</b>':s.kills+'K';
+ if(M==='Infection')return s.inf?'<b style="color:var(--red)">INFETTO</b>':'<b style="color:var(--green)">SANO</b>';
+ if(M==='Team Deathmatch'||M==='Shared Lives')return s.kills+'K '+s.hits+'D';
+ const tag=M==='One vs All'&&p===sp?'<b>SOLO</b> ':'';
+ return s.out?'ELIMINATO':tag+'♥ '+s.lives+' · '+s.kills+'K';
+}
+function meCard(g,me,R){
+ const M=g.mode,sp=g.special,cfg=g.cfg||{},big=t=>`<div style="font:900 22px inherit">${t}</div>`,pp=t=>`<p style="margin:6px 0 0">${t}</p>`;
+ if(!me)return'<label>Tu</label><p style="margin:0">Non sei iscritto a questa partita.</p>';
+ if(M==='Deathmatch')return`<label>Tu</label>${big(me.pts+' punti · '+me.kills+' kill · '+me.hits+' morti')}${cfg.goal?pp('Obiettivo: '+cfg.goal+' punti'):''}`;
+ if(M==='Wanted')return sp===P.pid?`<label>Tu</label>${big('Sei il WANTED')}${pp('Non puoi sparare: evita di essere colpito fino alla fine del tempo.')}`:`<label>Tu</label>${big('Colpisci il Wanted')}${pp('Il primo che lo colpisce vince. Ricercato: '+esc(nmOf(sp)))}`;
+ if(M==='Infection'){const n=Object.keys(R.S).length,inf=Object.values(R.S).filter(x=>x.inf).length;return`<label>Tu</label>${me.inf?big('Sei INFETTO'):big('Sei SANO')}${pp(me.inf?'Colpisci i sani per infettarli.':'Non puoi sparare: evita gli infetti.')}${pp('Sani '+(n-inf)+' · Infetti '+inf)}`}
+ if(g.teams){
+  const ti=g.teams[P.pid],tn=TEAMS[ti]||['?','#fff'],lab=`<label>Tu · Squadra <span style="color:${tn[1]}">${tn[0]}</span></label>`;
+  if(M==='Team Deathmatch')return lab+big((R.TP[ti]||0)+' punti squadra · '+me.kills+' kill')+(cfg.goal?pp('Obiettivo: '+cfg.goal+' punti'):'');
+  if(M==='Shared Lives')return lab+big('♥ '+Math.max(0,R.TP[ti])+' vite comuni · '+me.kills+' kill')+(me.out?pp('La tua squadra è stata eliminata.'):'');
+  if(me.out)return lab+'<div style="font:900 22px inherit;color:var(--red)">Eliminato</div>'+pp('Ora sei spettatore.');
+  return lab+big('♥ '+me.lives+' '+(me.lives===1?'vita':'vite')+' · '+me.kills+' kill');
+ }
+ if(me.out)return`<label>Tu</label><div style="font:900 22px inherit;color:var(--red)">Eliminato</div>${pp('Ora sei spettatore.')}`;
+ const role=M==='One vs All'?(P.pid===sp?pp('Sei il giocatore singolo contro tutti.'):pp('Squadra avversari: colpite solo il giocatore singolo ('+esc(nmOf(sp))+').')):'';
+ return`<label>Tu</label>${big('♥ '+me.lives+' '+(me.lives===1?'vita':'vite')+' · '+me.kills+' kill')}${role}`;
+}
+function startPayload(g){
+ const cfg=g.cfg||{},pay={status:'live',startedAt:SV()};
+ if(g.mode==='Infection'&&PL.length<3){toast('Servono almeno 3 giocatori');return null}
+ if(SPEC[g.mode]){const sp=cfg.role==='Manuale'?SEL[CUR]:PL[Math.floor(Math.random()*PL.length)];if(!sp||!PL.includes(sp)){toast('Scegli prima: '+SPEC[g.mode]);return null}pay.special=sp}
+ if(TEAMM.includes(g.mode)){
+  const n=cfg.teams||2,tm={};
+  if(cfg.compo==='Manuale'){const m=TSEL[CUR]||{};if(PL.some(p=>m[p]===undefined)){toast('Assegna tutti i giocatori a una squadra');return null}PL.forEach(p=>tm[p]=m[p])}
+  else{const a=PL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}a.forEach((p,i)=>tm[p]=i%n)}
+  if(new Set(Object.values(tm)).size<2){toast('Servono almeno 2 squadre con giocatori');return null}
+  pay.teams=tm;
+ }
+ return pay;
+}
+function openLive(){
+ unS&&unS();SH=[];seen=new Set();first=true;endWritten=false;finShown=false;LG=GM.find(x=>x.id===CUR)||LG;
+ unS=FB.d.collection(`groups/${G.id}/games/${CUR}/shots`).onSnapshot(q=>{
+  SH=q.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,by:x.by,target:x.target,void:!!x.void,ms:x.t&&x.t.toMillis?x.t.toMillis():Date.now()}}).sort((a,b)=>a.ms-b.ms||a.id.localeCompare(b.id));
+  q.docChanges().forEach(c=>{if(c.type==='added'&&!seen.has(c.doc.id)){seen.add(c.doc.id);const x=c.doc.data();if(!first&&x.target===P.pid){toast('Sei stato colpito da '+nmOf(x.by));if(navigator.vibrate)navigator.vibrate([30,40,30])}}});
+  first=false;drawLive();
+ },err);
+ show('live');drawLive();
+}
+function drawLive(){
+ const g=GM.find(x=>x.id===CUR)||LG;if(!g)return;LG=g;
+ const M=g.mode,R=fold(g,PL.slice().sort(),SH),S=R.S,me=S[P.pid],c=(MODES.find(x=>x.n===M)||{c:'#27d3ff'}).c;
+ document.documentElement.style.setProperty('--acc',c);
+ $('#lv_m').textContent=M;$('#lv_o').style.display=g.organizerPid===P.pid?'block':'none';
+ const pl=sortPl(S,M,g.special),lb=$('#lv_lb');lb.style.height=pl.length*56+'px';
+ const tc=$('#lv_tm');
+ if(g.teams){const ts=[...new Set(Object.values(g.teams))];if(M==='Team Deathmatch'||M==='Shared Lives')ts.sort((x,y)=>(R.TP[y]||0)-(R.TP[x]||0)||x-y);tc.style.display='block';
+  tc.innerHTML='<label>Squadre</label>'+ts.map(t=>{const mm=pl.filter(p=>g.teams[p]===t),al=mm.filter(p=>!S[p].out).length,v=M==='Team Deathmatch'?(R.TP[t]||0)+' pt':M==='Shared Lives'?'♥ '+Math.max(0,R.TP[t]):al+'/'+mm.length+' in gioco';return`<div class="lr" style="cursor:default;border-left:4px solid ${TEAMS[t][1]}"><span class="nn">Squadra ${TEAMS[t][0]}</span><span class="vv">${v}</span></div>`}).join('')}
+ else tc.style.display='none';
+ pl.forEach((p,i)=>{
+  let e=lb.querySelector('[data-p="'+CSS.escape(p)+'"]');if(!e){e=document.createElement('div');e.className='lbr';e.dataset.p=p;lb.appendChild(e)}
+  const s=S[p];e.style.transform='translateY('+i*56+'px)';e.classList.toggle('out',s.out);e.classList.toggle('me',p===P.pid);e.style.borderLeft=g.teams&&g.teams[p]!==undefined?'4px solid '+TEAMS[g.teams[p]][1]:'';
+  e.innerHTML=`<b class="rk">${i+1}</b><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i><span class="nn">${esc(nmOf(p))}</span><span class="vv">${vvTxt(M,s,p,g.special)}</span>`;
+ });
+ $('#lv_me').innerHTML=meCard(g,me,R);
+ $('#lv_fd').innerHTML=R.feed.slice(-6).reverse().map(f=>`<div style="padding:5px 0;font-size:14.5px">${esc(f.text)}</div>`).join('')||'<p style="margin:0">Nessun colpo ancora.</p>';
+ const can=!!me&&!me.out&&!R.ended&&g.status!=='cancelled'&&validTargets(g,S,P.pid).length>0;
+ const sp=$('#lv_sp');sp.disabled=!can;sp.textContent=!me?'SPETTATORE':me.out?'SEI FUORI':R.ended?'FINITA':(g.mode==='Wanted'&&g.special===P.pid)?'SEI IL WANTED':'SPLASH';
+ if(R.ended){
+  if(!endWritten&&g.status==='live'&&me){endWritten=true;const t={};Object.keys(S).forEach(p=>t[p]={k:S[p].kills,h:S[p].hits,p:S[p].pts,l:S[p].lives,o:S[p].out,t:(g.teams&&g.teams[p]!==undefined)?g.teams[p]:-1});FB.d.doc(`groups/${G.id}/games/${CUR}`).update({status:'ended',endedAt:SV(),result:{winners:R.ended.winners,reason:R.ended.reason,tie:!!R.ended.tie,table:t}}).catch(()=>{})}
+  showFin(g,R,pl);
+ }
+}
+function showFin(g,R,pl){
+ if(finShown)return;finShown=true;
+ const wt=g.teams?[...new Set(R.ended.winners.map(p=>g.teams[p]))]:[],w=g.teams?wt.map(t=>'Squadra '+TEAMS[t][0]).join(' e '):R.ended.winners.map(p=>esc(nmOf(p))).join(' e '),many=g.teams?wt.length>1:R.ended.winners.length>1,why={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta'}[R.ended.reason],mm=Math.max(0,Math.round((R.ended.ms-R.st)/60000));
+ $('#fnb').innerHTML=`<div class="pop"><div style="font-size:52px">🏆</div><h3 style="color:var(--gold);font-size:28px">${w}</h3><p>${many?'Vincono':'Vince'} — ${why}. Durata: ${mm} min.</p></div>`+pl.map((p,i)=>{const s=R.S[p];return`<div class="row"><span>${i+1}. ${esc(nmOf(p))}${g.teams?' ('+TEAMS[g.teams[p]][0]+')':''}</span><small>${g.mode==='Deathmatch'?s.pts+' pt · ':''}${s.kills}K ${s.hits}D${g.mode==='Deathmatch'?'':' · ♥ '+Math.max(0,s.lives)}</small></div>`}).join('');
+ modal('#fin',true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+}
+$('#fnc').onclick=()=>{modal('#fin',false);unS&&unS();unS=null;show('grp');drawG()};
+
+/* archivio, classifiche e profili: tutto calcolato dalle partite concluse */
+let EG=[],unE=null,ST_={k:'arc',mode:'',cat:'k',pid:null,sub:'s',vs:null};
+function watchEnded(){
+ unE&&unE();unE=null;EG=[];if(!G)return;
+ unE=FB.d.collection('groups/'+G.id+'/games').where('status','==','ended').onSnapshot(q=>{
+  const t=v=>v&&v.toMillis?v.toMillis():0;
+  EG=q.docs.map(d=>{const x=d.data();return{id:d.id,name:x.name,mode:x.mode,result:x.result,st:t(x.startedAt),en:t(x.endedAt),dur:Math.max(0,t(x.endedAt)-t(x.startedAt))}}).filter(g=>g.result&&g.result.table).sort((a,b)=>a.en-b.en);
+  if($('#st').classList.contains('on'))drawSt();
+ },err);
+}
+const fT=ms=>{const m=Math.round(ms/60000);return m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min'};
+const fD=ms=>ms?new Date(ms).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function stats(pid,mode){
+ const gs=EG.filter(g=>(!mode||g.mode===mode)&&g.result.table[pid]);const oc=(g,p)=>{const w=g.result.winners||[];return w.includes(p)?(g.result.tie?'P':'V'):'S'};
+ const r={n:gs.length,k:0,h:0,o:0,w:0,d:0,t:0,best:0,bs:0,long:0,gs};let run=0;
+ gs.forEach(g=>{const x=g.result.table[pid],win=g.result.winners||[];r.k+=x.k;r.h+=x.h;if(x.o)r.o++;r.best=Math.max(r.best,x.k);r.t+=g.dur;r.long=Math.max(r.long,g.dur);
+  const o=oc(g,pid);if(o==='P'){r.d++;run=0}else if(o==='V'){r.w++;run++;r.bs=Math.max(r.bs,run)}else run=0});
+ r.l=r.n-r.w-r.d;r.wp=r.n?r.w/r.n:0;r.kd=r.h?r.k/r.h:r.k;return r;
+}
+const CATS={k:['Kill',s=>s.k,v=>v],h:['Morti',s=>s.h,v=>v],kd:['K/D',s=>s.kd,v=>v.toFixed(2)],w:['Vittorie',s=>s.w,v=>v],wp:['% vittorie',s=>s.wp,v=>Math.round(v*100)+'%'],n:['Partite',s=>s.n,v=>v]};
+function drawSt(){
+ const b=$('#sb'),K=ST_.k;
+ if(!FB||!G){b.innerHTML='<div class="card"><p style="margin:0">Serve un gruppo: entra o creane uno da LOBBY.</p></div>';return}
+ const ch=(a,o,cur)=>`<div class="chips">${o.map(([v,l])=>`<button class="chip ${v===cur?'on':''}" data-${a}="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
+ const mf=ch('m',[['','Tutte le modalità'],...[...new Set(EG.map(g=>g.mode))].map(m=>[m,m])],ST_.mode);
+ const win=g=>(g.result.winners||[]).map(p=>esc(nmOf(p))).join(' e ');
+ const av=p=>`<i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i>`;
+ let h='';
+ if(K==='arc'){
+  $('#stt').textContent='Archivio';
+  const L=EG.filter(g=>!ST_.mode||g.mode===ST_.mode).slice().reverse();
+  h=mf+(L.map(g=>`<div class="card" data-a="${esc(g.id)}" style="cursor:pointer;margin-top:0;margin-bottom:10px"><b style="font-size:17px">${esc(g.name)}</b><p style="margin:4px 0 0">${esc(g.mode)} · ${fD(g.en)}</p><p style="margin:4px 0 0;color:var(--gold);font-weight:800">Vince: ${win(g)}</p></div>`).join('')||'<div class="card"><p style="margin:0">Nessuna partita conclusa.</p></div>');
+ }else if(K==='lb'){
+  $('#stt').textContent='Classifiche';
+  const c=CATS[ST_.cat],rows=MB.map(m=>({p:m.pid,s:stats(m.pid,ST_.mode)})).sort((a,b)=>c[1](b.s)-c[1](a.s)||b.s.n-a.s.n);
+  h=ch('c',Object.keys(CATS).map(k=>[k,CATS[k][0]]),ST_.cat)+mf+'<div class="card" style="margin-top:0">'+rows.map((r,i)=>`<div class="lr" data-pf="${esc(r.p)}"><b style="width:22px;color:var(--mut)">${i+1}</b>${av(r.p)}<span class="nn">${esc(nmOf(r.p))}</span><span class="vv">${c[2](c[1](r.s))}</span></div>`).join('')+'</div>';
+ }else if(K==='pl'){
+  $('#stt').textContent='Giocatori';
+  h='<div class="card" style="margin-top:0">'+MB.map(m=>{const s=stats(m.pid,'');return`<div class="lr" data-pf="${esc(m.pid)}">${av(m.pid)}<span class="nn">${esc(m.name)}</span><span class="vv" style="font-size:13px;color:var(--mut)">${s.n} partite · ${s.w} vittorie</span></div>`}).join('')+'</div>';
+ }else{
+  const p=ST_.pid,s=stats(p,ST_.mode);$('#stt').textContent=nmOf(p);
+  const kv=(l,v)=>`<div class="kv"><b>${v}</b><small>${l}</small></div>`;
+  const rank=(c)=>1+MB.filter(m=>CATS[c][1](stats(m.pid,ST_.mode))>CATS[c][1](s)).length;
+  h=ch('sub',[['s','STATISTICHE'],['p','PARTITE'],['v','VITTORIE'],['r','RECORD'],['c','CONFRONTO']],ST_.sub)+mf;
+  if(ST_.sub==='s')h+=`<div class="kvg">${kv('K/D',s.kd.toFixed(2))}${kv('Kill totali',s.k)}${kv('Morti (colpi ricevuti)',s.h)}${kv('Eliminazioni definitive',s.o)}${kv('Partite',s.n)}${kv('Vinte',s.w)}${kv('Perse',s.l)}${kv('Pareggi',s.d)}${kv('% vittorie',Math.round(s.wp*100)+'%')}${kv('Tempo di gioco',fT(s.t))}${kv('Posizione per kill','#'+rank('k'))}${kv('Posizione per vittorie','#'+rank('w'))}</div>`;
+  else if(ST_.sub==='p')h+=s.gs.slice().reverse().map(g=>{const w=g.result.winners||[],e=w.includes(p)?(g.result.tie?'P':'V'):'S',x=g.result.table[p];return`<div class="lr" style="cursor:default"><b style="width:22px;color:${e==='V'?'var(--green)':e==='S'?'var(--red)':'var(--gold)'}">${e}</b><span class="nn">${esc(g.name)}<small style="display:block;color:var(--mut);font-weight:600">${esc(g.mode)} · ${fD(g.en)}</small></span><span class="vv" style="font-size:13px">${x.k}K ${x.h}D</span></div>`}).join('')||'<div class="card"><p style="margin:0">Nessuna partita.</p></div>';
+  else if(ST_.sub==='v')h+=s.gs.filter(g=>(g.result.winners||[]).includes(p)&&!g.result.tie).reverse().map(g=>`<div class="card" style="margin-top:0;margin-bottom:10px"><b>${esc(g.name)}</b><p style="margin:4px 0 0">${esc(g.mode)} · ${fD(g.en)}</p><p style="margin:4px 0 0">Contro: ${Object.keys(g.result.table).filter(q=>!(g.result.winners||[]).includes(q)||(g.result.winners||[]).length===1&&q!==p).filter(q=>q!==p).map(q=>esc(nmOf(q))).join(', ')||'—'}</p></div>`).join('')||'<div class="card"><p style="margin:0">Nessuna vittoria ancora.</p></div>';
+  else if(ST_.sub==='r')h+=`<div class="kvg">${kv('Più kill in una partita',s.best)}${kv('Serie di vittorie',s.bs)}${kv('Partita più lunga',fT(s.long))}${kv('Tempo totale',fT(s.t))}</div>`;
+  else{
+   const o=MB.filter(m=>m.pid!==p);if(!ST_.vs||ST_.vs===p)ST_.vs=(o[0]||{}).pid;
+   h+=ch('vs',o.map(m=>[m.pid,m.name]),ST_.vs);
+   if(ST_.vs){const t=stats(ST_.vs,ST_.mode),row=(l,a,b2)=>`<div class="lr" style="cursor:default"><b style="flex:1;text-align:left">${a}</b><span style="color:var(--mut);font-weight:700;font-size:13px">${l}</span><b style="flex:1;text-align:right">${b2}</b></div>`;
+    h+=`<div class="card" style="margin-top:0"><div class="lr" style="cursor:default"><b style="flex:1">${esc(nmOf(p))}</b><b style="flex:1;text-align:right">${esc(nmOf(ST_.vs))}</b></div>${row('K/D',s.kd.toFixed(2),t.kd.toFixed(2))}${row('Kill',s.k,t.k)}${row('Morti',s.h,t.h)}${row('Partite',s.n,t.n)}${row('Vittorie',s.w,t.w)}${row('% vittorie',Math.round(s.wp*100)+'%',Math.round(t.wp*100)+'%')}${row('Serie vittorie',s.bs,t.bs)}</div>`}
+  }
+ }
+ b.innerHTML=h;
+}
+$('#sb').addEventListener('click',async e=>{
+ const q=e.target.closest('[data-m],[data-c],[data-pf],[data-sub],[data-vs],[data-a]');if(!q)return;const d=q.dataset;
+ if('m' in d)ST_.mode=d.m;else if('c' in d)ST_.cat=d.c;else if('sub' in d)ST_.sub=d.sub;else if('vs' in d)ST_.vs=d.vs;
+ else if('pf' in d){ST_.k='pf';ST_.pid=d.pf;ST_.sub='s';ST_.vs=null;$('#sb').scrollTop=0}
+ else if('a' in d){
+  const g=EG.find(x=>x.id===d.a);if(!g)return;
+  $('#tgh').textContent=g.name;$('#tgl').innerHTML='<p>Carico la cronologia…</p>';modal('#tgs',true);
+  try{
+   const sn=await FB.d.collection(`groups/${G.id}/games/${g.id}/shots`).get();
+   const L=sn.docs.map(x=>({id:x.id,...x.data()})).filter(x=>!x.void&&x.t).sort((a,b)=>a.t.toMillis()-b.t.toMillis()||a.id.localeCompare(b.id)).slice(0,100);
+   const T=g.result.table,pls=Object.keys(T).sort((a,b)=>T[b].k-T[a].k);
+   $('#tgl').innerHTML=`<p style="color:var(--gold);font-weight:800;margin-bottom:6px">Vince: ${(g.result.winners||[]).map(p=>esc(nmOf(p))).join(' e ')} · ${fT(g.dur)}</p>`+pls.map(p=>`<div class="row"><span>${esc(nmOf(p))}</span><small>${g.mode==='Deathmatch'?T[p].p+' pt · ':''}${T[p].k}K ${T[p].h}D</small></div>`).join('')+'<label style="display:block;margin:12px 0 6px;color:var(--mut);font-weight:800;font-size:13px">Cronologia dei colpi</label>'+(L.map(x=>`<div style="font-size:14px;padding:3px 0"><span style="color:var(--mut)">${String(Math.floor((x.t.toMillis()-g.st)/60000)).padStart(2,'0')}:${String(Math.floor((x.t.toMillis()-g.st)/1000)%60).padStart(2,'0')}</span> ${esc(nmOf(x.by))} ha colpito ${esc(nmOf(x.target))}</div>`).join('')||'<p>Nessun colpo registrato.</p>');
+  }catch(x){modal('#tgs',false);err(x)}
+  return;
+ }
+ drawSt();
+});
+$('#bk8').onclick=()=>{if(ST_.k==='pf'){ST_.k='pl';ST_.mode='';drawSt()}else home()};
+$('#bk7').onclick=()=>{unS&&unS();unS=null;show('gm');drawGM()};
+$('#tgc').onclick=()=>modal('#tgs',false);
+$('#lv_sp').onclick=()=>{
+ const g=GM.find(x=>x.id===CUR)||LG;if(!g||spLock)return;
+ const S=fold(g,PL.slice().sort(),SH).S;
+ const ts=validTargets(g,S,P.pid);
+ $('#tgh').textContent='Chi hai colpito?';
+ $('#tgl').innerHTML=ts.map(p=>`<button class="tgt" data-p="${esc(p)}"><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i>${esc(nmOf(p))}</button>`).join('')||'<p>Nessun bersaglio valido.</p>';
+ modal('#tgs',true);
+};
+$('#lv_o').onclick=()=>{
+ $('#tgh').textContent='Colpi registrati';
+ $('#tgl').innerHTML=SH.filter(s=>!s.void).slice(-12).reverse().map(s=>`<button class="tgt" data-v="${esc(s.id)}">Annulla: ${esc(nmOf(s.by))} → ${esc(nmOf(s.target))}</button>`).join('')||'<p>Nessun colpo da annullare.</p>';
+ modal('#tgs',true);
+};
+$('#tgl').onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;modal('#tgs',false);
+ try{
+  if(b.dataset.v){await FB.d.doc(`groups/${G.id}/games/${CUR}/shots/${b.dataset.v}`).update({void:true});toast('Colpo annullato, risultati ricalcolati');return}
+  if(spLock)return;spLock=true;setTimeout(()=>spLock=false,2500);
+  await FB.d.collection(`groups/${G.id}/games/${CUR}/shots`).add({by:P.pid,target:b.dataset.p,t:SV()});
+  if(navigator.vibrate)navigator.vibrate(20);
+ }catch(x){err(x)}
+};
+setInterval(()=>{
+ if(!$('#live').classList.contains('on'))return;
+ const g=GM.find(x=>x.id===CUR)||LG;if(!g)return;
+ const st=gms(g),f=n=>String(n).padStart(2,'0');
+ if(TIMED.includes(g.mode)){const left=Math.max(0,st+((g.cfg||{}).dur||15)*60000-Date.now());$('#lv_t').textContent='Restano '+f(Math.floor(left/60000))+':'+f(Math.floor(left/1000)%60);if(left===0&&!finShown)drawLive()}
+ else{const el=Math.max(0,Date.now()-st);$('#lv_t').textContent='Trascorso '+f(Math.floor(el/60000))+':'+f(Math.floor(el/1000)%60)}
+},1000);
+setInterval(()=>{
+ const e=$('#gm_cd');if(!e||!$('#gm').classList.contains('on'))return;
+ const g=GM.find(x=>x.id===CUR);if(!g||!g.whenTs)return;
+ const s=Math.floor((g.whenTs-Date.now())/1000);
+ if(s<=0){e.textContent='È ora di iniziare';return}
+ const dd=Math.floor(s/86400);
+ e.textContent=(dd?dd+'g ':'')+[Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+},1000);
+
+boot();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
