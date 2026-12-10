@@ -91,6 +91,9 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
 .lr{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
 .lr .nn{flex:1;font-weight:800}.lr .vv{font-weight:900;color:var(--acc)}
 .sel{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:700 16px inherit;margin-bottom:8px}
+.jp{border-color:var(--gold);background:linear-gradient(145deg,#1a1405,#0b0b0b)}
+.jpv{font:900 38px inherit;color:var(--gold);text-shadow:0 0 18px rgba(255,200,61,.5)}
+.jpv.pulse{animation:jpp .8s}@keyframes jpp{30%{transform:scale(1.12)}}
 @media (max-height:700px){.wheel{height:230px}}
 @media (prefers-reduced-motion:reduce){.bub{display:none}}
 </style>
@@ -116,7 +119,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 16</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 17</div>
   </div>
 </section>
 
@@ -144,6 +147,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
 <section class="view" id="live">
   <div class="top"><button class="back" id="bk7" style="padding:0 12px 0 0;font-size:22px">‹</button><div style="flex:1"><b id="lv_m" style="font:900 20px inherit"></b><div id="lv_t" style="font:800 15px ui-monospace,Menlo,monospace;color:var(--mut)"></div></div><button class="back" id="lv_o" style="display:none;padding:0 12px 0 0">Gestisci</button><span class="livebadge">● LIVE</span></div>
   <div class="scroll" id="lv_b">
+    <div class="card jp" id="lv_jp" style="display:none"></div>
     <div class="card" id="lv_me"></div>
     <div class="card" id="lv_tm" style="display:none"></div>
     <div class="card"><label>Classifica</label><div id="lv_lb" style="position:relative"></div></div>
@@ -217,7 +221,8 @@ const MODES=[
  {n:'Team Deathmatch',c:'#4d8dff',d:'Due o più squadre, punti di squadra.',r:'Due o più squadre. Ogni colpo valido dà punti alla squadra. Vince la squadra con più punti allo scadere del tempo o al punteggio obiettivo.'},
  {n:'Team Survival',c:'#19e0c1',d:'Vite a testa, vince l\'ultima squadra in piedi.',r:'Ogni giocatore ha vite configurabili e a zero è eliminato. Vince l\'ultima squadra con almeno un giocatore attivo.'},
  {n:'Shared Lives',c:'#9b7bff',d:'Le vite sono di squadra: finite quelle, sei fuori.',r:'Ogni squadra ha un patrimonio comune di vite. Ogni colpo subito ne toglie una dal totale. A zero la squadra è eliminata. Vince l\'ultima rimasta.'},
- {n:'Infection',c:'#8be31f',d:'Un infetto contro tutti: chi è colpito si infetta.',r:'Si parte con un solo infetto. I sani non possono sparare. Ogni sano colpito diventa infetto e da quel momento può colpire. Vince l\'ultimo sano rimasto.'}
+ {n:'Infection',c:'#8be31f',d:'Un infetto contro tutti: chi è colpito si infetta.',r:'Si parte con un solo infetto. I sani non possono sparare. Ogni sano colpito diventa infetto e da quel momento può colpire. Vince l\'ultimo sano rimasto.'},
+ {n:'Jackpot',c:'#ffb703',d:'Resta l\'ultimo in piedi e vinci il montepremi che cresce.',r:'Una vita per giocatore, vince l\'ultimo sopravvissuto. Il vincitore conquista l\'intero jackpot, che parte da un valore iniziale e viene moltiplicato a intervalli regolari (di base ×1,5 ogni 30 minuti), anche quando l\'app è chiusa. Il vincitore riceve anche il premio ordinario del primo posto; gli altri i normali premi per piazzamento.'}
 ];
 
 function Wheel(el,items,onSel,onTap){
@@ -316,7 +321,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · versione 16';
+ $('#sst').textContent+=' · versione 17';
  show('sett');
 }
 $('#me').onclick=sett;
@@ -351,9 +356,9 @@ $('#shc').onclick=()=>$('#sh').classList.remove('on');
 $('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
 
 /* configurazione partita */
-const CF={'Last Man Standing':['vite','vinf','killg','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','maxp'],'Deathmatch':['dur','nolim','goal','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','rank','ff','maxp'],'Team Survival':['teams','compo','vite','ff','maxp'],'Shared Lives':['teams','compo','viteT','ff','maxp'],'Infection':['role:Primo infetto','maxp']};
-const ST={vite:['Vite per giocatore',3,1,10,''],viteS:['Vite del giocatore singolo',6,1,30,''],viteA:['Vite di ogni avversario',3,1,10,''],viteT:['Vite comuni per squadra',10,1,50,''],round:['Round',1,1,9,''],teams:['Numero di squadre',2,2,6,''],dur:['Durata',15,5,120,' min'],goal:['Punteggio obiettivo',10,3,100,' pt'],killg:['Kill necessarie per vincere',10,3,100,' kill'],maxp:['Numero massimo di partecipanti',10,2,30,''],mwf:['Frequenza imprevisti (ogni circa)',20,15,120,' min'],mwm:['Numero massimo di imprevisti',3,1,10,''],r1:['Premio primo posto',200,0,10000,' SC'],r2:['Premio secondo posto',100,0,10000,' SC'],r3:['Premio terzo posto',60,0,10000,' SC'],r4:['Premio dal quarto posto in poi',25,0,10000,' SC'],rk:['Crediti per ogni kill',10,0,1000,' SC']};
-const STEP={dur:5,mwf:5,r1:50,r2:50,r3:10,r4:5,rk:5};
+const CF={'Last Man Standing':['vite','vinf','killg','dur','nolim','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','dur','nolim','maxp'],'Deathmatch':['dur','nolim','goal','ppk','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','dur','nolim','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','dur','nolim','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','ppk','rank','ff','maxp'],'Team Survival':['teams','compo','vite','dur','nolim','ff','maxp'],'Shared Lives':['teams','compo','viteT','dur','nolim','ff','maxp'],'Infection':['role:Primo infetto','dur','nolim','maxp'],'Jackpot':['vite','jpi','jpm','jpf','jpc','dur','nolim','maxp']};
+const ST={vite:['Vite per giocatore',3,1,10,''],viteS:['Vite del giocatore singolo',6,1,30,''],viteA:['Vite di ogni avversario',3,1,10,''],viteT:['Vite comuni per squadra',10,1,50,''],round:['Round',1,1,9,''],teams:['Numero di squadre',2,2,6,''],dur:['Durata',15,5,120,' min'],goal:['Punteggio obiettivo',10,3,100,' pt'],killg:['Kill necessarie per vincere',10,3,100,' kill'],maxp:['Numero massimo di partecipanti',10,2,30,''],mwf:['Frequenza imprevisti (ogni circa)',20,15,120,' min'],mwm:['Numero massimo di imprevisti',3,1,10,''],r1:['Premio primo posto',200,0,10000,' SC'],r2:['Premio secondo posto',100,0,10000,' SC'],r3:['Premio terzo posto',60,0,10000,' SC'],r4:['Premio dal quarto posto in poi',25,0,10000,' SC'],rk:['Crediti per ogni kill',10,0,1000,' SC'],ppk:['Punti per ogni kill',1,1,10,' pt'],jpi:['Jackpot iniziale',1000,100,1000000,' SC'],jpm:['Moltiplicatore',1.5,1.1,5,'×'],jpf:['Il jackpot cresce ogni',30,5,720,' min'],jpc:['Limite massimo del jackpot (0 = nessuno)',0,0,10000000,' SC']};
+const STEP={dur:5,mwf:5,r1:50,r2:50,r3:10,r4:5,rk:5,jpi:500,jpm:0.1,jpf:5,jpc:5000},DEF={Jackpot:{vite:1}};
 const SEG={compo:['Composizione squadre',['Casuale','Manuale']]};
 let CV={},CS={},CT={};
 const seg=(id,l,o)=>`<div class="card"><label>${l}</label><div class="seg" id="${id}">${o.map((x,i)=>`<button data-v="${x}" class="${i?'':'on'}">${x}</button>`).join('')}</div></div>`;
@@ -363,14 +368,14 @@ function openCfg(){
  $('#ct').textContent=md.n;
  let h=`<div class="card"><label>Nome partita</label><input id="c_n" maxlength="30" placeholder="Es. Sfida del sabato"><label>Data e ora di inizio</label><div style="display:flex;gap:8px"><input type="date" id="c_d"><input type="time" id="c_t"></div><label>Area di gioco concordata</label><input id="c_a" maxlength="60" placeholder="Es. parco recintato, lontano dalla strada"></div>`;
  k.forEach(x=>{
-  if(ST[x]){const[a,v,,,u]=ST[x];CV[x]=v;h+=`<div class="card" id="w_${x}"${['killg','mwf','mwm'].includes(x)?' style="display:none"':''}><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}
+  if(ST[x]){const[a,v0,,,u]=ST[x],v=(DEF[md.n]&&DEF[md.n][x]!==undefined)?DEF[md.n][x]:v0;CV[x]=v;h+=`<div class="card" id="w_${x}"${['killg','mwf','mwm'].includes(x)?' style="display:none"':''}><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}
   else if(x==='compo')h+=seg('c_compo','Composizione squadre',['Casuale','Manuale']);
   else if(x.startsWith('role:'))h+=seg('c_role','Scelta: '+x.slice(5),['Casuale','Manuale']);
   else if(x.startsWith('note:'))h+=`<div class="card"><p style="margin:0;color:var(--txt)">${x.slice(5)}</p></div>`;
  });
  h+=`<details class="card"><summary>Premi in Splash Coins (SC)</summary><div style="margin-top:10px">${['r1','r2','r3','r4','rk'].map(x=>{const[a,v,,,u]=ST[x];CV[x]=v;return`<div style="padding:8px 0"><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}).join('')}</div></details>`;
  const opt=[];
- if(k.includes('nolim'))opt.push(tg('c_nolim','Senza limite di tempo','La partita termina solo con la vittoria',false));
+ if(k.includes('nolim'))opt.push(tg('c_nolim','Senza limite di tempo','La partita termina solo con la vittoria',!TIMED.includes(md.n)));
  if(k.includes('vinf'))opt.push(tg('c_vinf','Vite infinite','Si vince raggiungendo il numero di kill stabilito',false));
  if(k.includes('mw'))opt.push(tg('c_mw','Imprevisto casuale: Most Wanted','Ogni tanto un giocatore a sorte vale punti tripli per 10 minuti',false));
  if(k.includes('rank'))opt.push(tg('c_rank','Classifica visibile in partita','',true));
@@ -378,12 +383,12 @@ function openCfg(){
  h+=`<details class="card" open><summary>Regole opzionali</summary><div style="margin-top:8px">${opt.join('')||'<p>Nessuna regola opzionale definita per questa modalità.</p>'}</div></details>`;
  h+=`<details class="card"><summary>Altre regole · da definire insieme</summary><div style="margin-top:8px">${['Respawn','Vite nascoste','Immunità temporanea dopo un colpo','Vite aggiuntive','Punti bonus','Penalità','Round multipli'].map((t,i)=>tg('x'+i,t,'',false,true)).join('')}</div></details>`;
  h+='<button class="btn ghost" id="c_reset" style="width:100%;margin-top:6px">RIPRISTINA REGOLAMENTO PREDEFINITO</button>';
- $('#cb').innerHTML=h;$('#cb').scrollTop=0;show('cfg');
+ $('#cb').innerHTML=h;$('#cb').scrollTop=0;show('cfg');syncCfg();
 }
 $('#cb').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.id==='c_reset'){const ids=['c_n','c_d','c_t','c_a'],v=ids.map(i=>$('#'+i).value);openCfg();ids.forEach((i,j)=>$('#'+i).value=v[j]);toast('Regolamento predefinito ripristinato');return}
- if(b.dataset.s){const x=b.dataset.s,[,,mn,mx,u]=ST[x];CV[x]=Math.min(mx,Math.max(mn,CV[x]+ +b.dataset.d*(STEP[x]||1)));$('#c_'+x).textContent=CV[x]+u}
+ if(b.dataset.s){const x=b.dataset.s,[,,mn,mx,u]=ST[x];CV[x]=Math.round(Math.min(mx,Math.max(mn,CV[x]+ +b.dataset.d*(STEP[x]||1)))*100)/100;$('#c_'+x).textContent=CV[x]+u}
  else if(b.parentElement.classList.contains('seg')){b.parentElement.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===b))}
  else if(b.classList.contains('tg')&&!b.disabled){b.classList.toggle('on');syncCfg()}
  if(navigator.vibrate)navigator.vibrate(5);
@@ -555,7 +560,7 @@ $('#gmb').addEventListener('click',async e=>{
 $('#bk6').onclick=()=>{unP&&unP();unP=null;show('grp');drawG()};
 
 /* motore di gioco: stato calcolato dal registro dei colpi */
-const PLAYABLE=['Deathmatch','Last Man Standing','Hardcore','Life Stealer','Wanted','One vs All','Infection','Team Deathmatch','Team Survival','Shared Lives'],SPEC={'Wanted':'Wanted','One vs All':'Giocatore singolo','Infection':'Primo infetto'},SEL={},TSEL={};
+const PLAYABLE=['Deathmatch','Last Man Standing','Hardcore','Life Stealer','Wanted','One vs All','Jackpot','Infection','Team Deathmatch','Team Survival','Shared Lives'],SPEC={'Wanted':'Wanted','One vs All':'Giocatore singolo','Infection':'Primo infetto'},SEL={},TSEL={};
 let GD=null,unGd=null,SH=[],unS=null,LG=null,endWritten=false,finShown=false,spLock=false,seen=new Set(),first=true,autoFor=null;
 const nmOf=p=>(MB.find(m=>m.pid===p)||{}).name||'?';
 const gms=g=>g.startedAt&&g.startedAt.toMillis?g.startedAt.toMillis():Date.now();
@@ -566,8 +571,10 @@ function mwEvents(g,pl){
  for(let k=0;k<n;k++)ev.push({k,st:st+(k+1)*f+hs(g.id+':t:'+k)%Math.floor(f/2),target:pl[hs(g.id+':p:'+k)%pl.length],used:false});
  return ev;
 }
+function durMin(g){const c=g.cfg||{};return c.nolim===undefined?(TIMED.includes(g.mode)?(c.dur||15):0):(c.nolim?0:(c.dur||15))}
+function jackpotAt(c,st,ms){const f=(c.jpf||30)*60000,n=Math.max(0,Math.floor((ms-st)/f));let v=(c.jpi||1000)*Math.pow(c.jpm||1.5,n);if(c.jpc>0)v=Math.min(v,c.jpc);return Math.round(v)}
 function fold(g,pl,shots){
- const cfg=g.cfg||{},M=g.mode,sp=g.special,T=g.teams||{},ff=!!cfg.ff,L0=M==='Hardcore'?1:(cfg.vite||3),st=gms(g),dur=(TIMED.includes(M)&&!cfg.nolim)?(cfg.dur||15)*60000:0,end=dur?st+dur:Infinity,S={},TP={},TE=new Set(),feed=[],ord=[],iord=[];
+ const cfg=g.cfg||{},M=g.mode,sp=g.special,T=g.teams||{},ff=!!cfg.ff,L0=M==='Hardcore'?1:(cfg.vite||3),st=gms(g),dur=durMin(g)*60000,end=dur?st+dur:Infinity,S={},TP={},TE=new Set(),feed=[],ord=[],iord=[];
  const tms=[...new Set(pl.map(p=>T[p]).filter(x=>x!==undefined))],mem=t=>pl.filter(p=>T[p]===t);
  const MW=(M==='Deathmatch'&&cfg.mw&&pl.length)?mwEvents(g,pl):[];
  let ended=null;
@@ -578,8 +585,8 @@ function fold(g,pl,shots){
   const a=S[s.by],t=S[s.target];if(!a||!t||s.by===s.target)continue;
   const line=nmOf(s.by)+' ha colpito '+nmOf(s.target),same=T[s.by]!==undefined&&T[s.by]===T[s.target];
   if(M==='Deathmatch'){
-   let pts=1;const ev=MW.find(e=>!e.used&&s.ms>=e.st&&s.ms<e.st+600000&&e.target===s.target);
-   if(ev){ev.used=true;pts=3;feed.push({id:s.id,ms:s.ms,text:'MOST WANTED! '+nmOf(s.by)+' ottiene 3 punti'})}
+   let pts=(cfg.ppk||1);const ev=MW.find(e=>!e.used&&s.ms>=e.st&&s.ms<e.st+600000&&e.target===s.target);
+   if(ev){ev.used=true;pts=3*(cfg.ppk||1);feed.push({id:s.id,ms:s.ms,text:'MOST WANTED! '+nmOf(s.by)+' ottiene '+pts+' punti'})}
    a.kills++;a.pts+=pts;t.hits++;feed.push({id:s.id,ms:s.ms,text:line});
    if(a.pts>=(cfg.goal||10))ended={reason:'goal',winners:[s.by],ms:s.ms};
   }else if(M==='Wanted'){
@@ -597,7 +604,7 @@ function fold(g,pl,shots){
    const sani=pl.filter(p=>!S[p].inf);if(sani.length===1)ended={reason:'lastsano',winners:sani,ms:s.ms};
   }else if(M==='Team Deathmatch'){
    if(same&&!ff)continue;
-   a.kills++;t.hits++;if(!same)TP[T[s.by]]++;feed.push({id:s.id,ms:s.ms,text:line});
+   a.kills++;t.hits++;if(!same)TP[T[s.by]]+=(cfg.ppk||1);feed.push({id:s.id,ms:s.ms,text:line});
    if(TP[T[s.by]]>=(cfg.goal||10))ended={reason:'goal',winners:mem(T[s.by]),ms:s.ms};
   }else if(M==='Team Survival'){
    if(a.out||t.out||(same&&!ff))continue;
@@ -621,7 +628,8 @@ function fold(g,pl,shots){
  if(!ended&&dur&&Date.now()>end){
   if(M==='Wanted')ended={reason:'wtime',winners:[sp],ms:end};
   else if(M==='Team Deathmatch'){const mx=Math.max(...tms.map(t=>TP[t])),top=tms.filter(t=>TP[t]===mx);ended={reason:'time',winners:top.flatMap(mem),ms:end,tie:top.length>1}}
-  else{const mx=Math.max(...pl.map(p=>S[p].pts)),w=pl.filter(p=>S[p].pts===mx);ended={reason:'time',winners:w,ms:end,tie:w.length>1}}
+  else if(M==='Deathmatch'){const mx=Math.max(...pl.map(p=>S[p].pts)),w=pl.filter(p=>S[p].pts===mx);ended={reason:'time',winners:w,ms:end,tie:w.length>1}}
+  else{const w0=manualResult(g,{S,TP}),w=w0.length?w0:pl.slice();ended={reason:'time',winners:w,ms:end,tie:!w0.length||(g.teams?new Set(w0.map(p=>T[p])).size>1:w0.length>1)}}
  }
  if(!ended&&g.status==='ended'&&g.result&&g.result.reason==='manual')ended={reason:'manual',winners:g.result.winners||[],ms:g.endedAt&&g.endedAt.toMillis?g.endedAt.toMillis():Date.now(),tie:!!g.result.tie};
  const lim=ended?ended.ms:Date.now();
@@ -704,6 +712,14 @@ function placeOf(g,R,W){
  return rank;
 }
 function rewardOf(cfg,r,k){const c=cfg||{};return(r===1?(c.r1??200):r===2?(c.r2??100):r===3?(c.r3??60):(c.r4??25))+k*(c.rk??10)}
+let jpLast=0;
+function drawJP(g,R){
+ const el=$('#lv_jp');if(g.mode!=='Jackpot'){el.style.display='none';return}
+ const c=g.cfg||{},st=gms(g),f=(c.jpf||30)*60000,now=R.ended?R.ended.ms:Date.now(),n=Math.max(0,Math.floor((now-st)/f)),cur=jackpotAt(c,st,now),nxt=jackpotAt(c,st,st+(n+1)*f),left=Math.max(0,st+(n+1)*f-now),alive=Object.values(R.S).filter(x=>!x.out).length,z=x=>String(x).padStart(2,'0'),mul=Math.pow(c.jpm||1.5,n),capped=c.jpc>0&&cur>=c.jpc;
+ el.style.display='block';
+ el.innerHTML=`<label>JACKPOT</label><div class="jpv${jpLast&&cur!==jpLast?' pulse':''}">${cur.toLocaleString('it-IT')} SC</div><div class="row"><span>Prossimo incremento<small>${capped?'Limite massimo raggiunto':nxt.toLocaleString('it-IT')+' SC'} · moltiplicatore ×${mul.toFixed(2)}</small></span><b style="font-variant-numeric:tabular-nums">${R.ended||capped?'—':z(Math.floor(left/3600000))+':'+z(Math.floor(left/60000)%60)+':'+z(Math.floor(left/1000)%60)}</b></div><div class="row"><span>Giocatori rimasti</span><b>${alive}</b></div>`;
+ jpLast=cur;
+}
 function openLive(){
  unS&&unS();SH=[];seen=new Set();first=true;endWritten=false;finShown=false;LG=curGame();mwSeen.clear();
  unS=FB.d.collection(`groups/${G.id}/games/${CUR}/shots`).onSnapshot(q=>{
@@ -729,6 +745,7 @@ function drawLive(){
   e.innerHTML=`<b class="rk">${i+1}</b><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i><span class="nn">${esc(nmOf(p))}</span><span class="vv">${vvTxt(M,s,p,g.special)}</span>`;
  });
  $('#lv_me').innerHTML=meCard(g,me,R);
+ drawJP(g,R);
  const aw=(R.MW||[]).find(e=>!e.used&&Date.now()>=e.st&&Date.now()<e.st+600000&&!R.ended);
  if(aw){const left=Math.max(0,aw.st+600000-Date.now());$('#lv_me').innerHTML+=`<p style="margin:10px 0 0;color:var(--orange);font-weight:800">MOST WANTED: ${esc(nmOf(aw.target))} · il primo colpo vale 3 punti · ${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor(left/1000)%60).padStart(2,'0')}</p>`}
  $('#lv_fd').innerHTML=R.feed.slice(-8).reverse().map(f=>`<div ${f.id?'data-ev="'+esc(f.id)+'" ':''}style="padding:5px 0;font-size:14.5px">${esc(f.text)}</div>`).join('')||'<p style="margin:0">Nessun colpo ancora.</p>';
@@ -736,15 +753,15 @@ function drawLive(){
  const can=!!me&&!me.out&&!R.ended&&g.status!=='cancelled'&&validTargets(g,S,P.pid).length>0;
  const sp=$('#lv_sp');sp.disabled=!can;sp.textContent=!me?'SPETTATORE':me.out?'SEI FUORI':R.ended?'FINITA':(g.mode==='Wanted'&&g.special===P.pid)?'SEI IL WANTED':'SPLASH';
  if(R.ended){
-  if(!endWritten&&g.status==='live'&&me){endWritten=true;const t=tableOf(g,S,R,R.ended.winners);FB.d.doc(`groups/${G.id}/games/${CUR}`).update({status:'ended',endedAt:SV(),result:{winners:R.ended.winners,reason:R.ended.reason,tie:!!R.ended.tie,table:t}}).catch(()=>{})}
+  if(!endWritten&&g.status==='live'&&me){endWritten=true;const t=tableOf(g,S,R,R.ended.winners);FB.d.doc(`groups/${G.id}/games/${CUR}`).update({status:'ended',endedAt:SV(),result:{winners:R.ended.winners,reason:R.ended.reason,tie:!!R.ended.tie,jp:(g.mode==='Jackpot'&&!R.ended.tie&&R.ended.winners.length===1)?jackpotAt(g.cfg,R.st,R.ended.ms):0,table:t}}).catch(()=>{})}
   showFin(g,R,pl);
  }
 }
 function showFin(g,R,pl){
  if(finShown)return;finShown=true;
  const wt=g.teams?[...new Set(R.ended.winners.map(p=>g.teams[p]))]:[],w=!R.ended.winners.length?'Nessun vincitore':g.teams?wt.map(t=>'Squadra '+TEAMS[t][0]).join(' e '):R.ended.winners.map(p=>esc(nmOf(p))).join(' e '),many=g.teams?wt.length>1:R.ended.winners.length>1,why={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',killg:'ha raggiunto il numero di kill necessario',manual:'partita terminata dall\'organizzatore',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta'}[R.ended.reason],mm=Math.max(0,Math.round((R.ended.ms-R.st)/60000));
- const rk=placeOf(g,R,R.ended.winners),sc=p=>rewardOf(g.cfg,rk[p],R.S[p].kills);
- $('#fnb').innerHTML=`<div class="pop"><div style="font-size:52px">🏆</div><h3 style="color:var(--gold);font-size:28px">${w}</h3><p>${many?'Vincono':'Vince'} — ${why}. Durata: ${mm} min.</p>${R.S[P.pid]?`<p style="color:var(--gold);font-weight:800;margin-top:6px">Hai guadagnato ${sc(P.pid)} SC</p>`:''}</div>`+pl.map((p,i)=>{const s=R.S[p];return`<div class="row"><span>${i+1}. ${esc(nmOf(p))}${g.teams?' ('+TEAMS[g.teams[p]][0]+')':''}</span><small>${g.mode==='Deathmatch'?s.pts+' pt · ':''}${s.kills}K ${s.hits}D${g.mode==='Deathmatch'?'':' · ♥ '+Math.max(0,s.lives)} · ${sc(p)} SC</small></div>`}).join('');
+ const rk=placeOf(g,R,R.ended.winners),jpv=(g.mode==='Jackpot'&&!R.ended.tie&&R.ended.winners.length===1)?jackpotAt(g.cfg,R.st,R.ended.ms):0,jpl=jpv?`<p style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">JACKPOT: ${jpv.toLocaleString('it-IT')} SC</p>`:'',sc=p=>rewardOf(g.cfg,rk[p],R.S[p].kills)+((jpv&&rk[p]===1)?jpv:0);
+ $('#fnb').innerHTML=`<div class="pop"><div style="font-size:52px">🏆</div><h3 style="color:var(--gold);font-size:28px">${w}</h3><p>${many?'Vincono':'Vince'} — ${why}. Durata: ${mm} min.</p>${jpl}${R.S[P.pid]?`<p style="color:var(--gold);font-weight:800;margin-top:6px">Hai guadagnato ${sc(P.pid)} SC</p>`:''}</div>`+pl.map((p,i)=>{const s=R.S[p];return`<div class="row"><span>${i+1}. ${esc(nmOf(p))}${g.teams?' ('+TEAMS[g.teams[p]][0]+')':''}</span><small>${g.mode==='Deathmatch'?s.pts+' pt · ':''}${s.kills}K ${s.hits}D${g.mode==='Deathmatch'?'':' · ♥ '+Math.max(0,s.lives)} · ${sc(p)} SC</small></div>`}).join('');
  modal('#fin',true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
 }
 $('#fnc').onclick=()=>{modal('#fin',false);unS&&unS();unS=null;show('grp');drawG()};
@@ -773,9 +790,10 @@ function stats(pid,mode){
  const r={n:gs.length,k:0,h:0,o:0,w:0,d:0,t:0,best:0,bs:0,long:0,gs};let run=0;
  gs.forEach(g=>{const x=g.result.table[pid],win=g.result.winners||[];r.k+=x.k;r.h+=x.h;if(x.o)r.o++;r.best=Math.max(r.best,x.k);r.t+=g.dur;r.long=Math.max(r.long,g.dur);
   const o=oc(g,pid);if(o==='P'){r.d++;run=0}else if(o==='V'){r.w++;run++;r.bs=Math.max(r.bs,run)}else run=0});
- r.l=r.n-r.w-r.d;r.sc=gs.reduce((a,g)=>a+rewardOf(g.cfg,rankOf(g,pid),g.result.table[pid].k),0);r.wp=r.n?r.w/r.n:0;r.kd=r.h?r.k/r.h:r.k;return r;
+ r.l=r.n-r.w-r.d;const jw=gs.filter(g=>g.result.jp&&!g.result.tie&&(g.result.winners||[]).length===1&&g.result.winners[0]===pid);r.jpw=jw.length;r.jpv=jw.reduce((a,g)=>a+g.result.jp,0);r.jpm=Math.max(0,...jw.map(g=>g.result.jp));
+ r.sc=gs.reduce((a,g)=>a+rewardOf(g.cfg,rankOf(g,pid),g.result.table[pid].k),0)+r.jpv;r.wp=r.n?r.w/r.n:0;r.kd=r.h?r.k/r.h:r.k;return r;
 }
-const CATS={k:['Kill',s=>s.k,v=>v],h:['Morti',s=>s.h,v=>v],kd:['K/D',s=>s.kd,v=>v.toFixed(2)],w:['Vittorie',s=>s.w,v=>v],wp:['% vittorie',s=>s.wp,v=>Math.round(v*100)+'%'],n:['Partite',s=>s.n,v=>v],sc:['SC guadagnati',s=>s.sc,v=>v.toLocaleString('it-IT')+' SC']};
+const CATS={k:['Kill',s=>s.k,v=>v],h:['Morti',s=>s.h,v=>v],kd:['K/D',s=>s.kd,v=>v.toFixed(2)],w:['Vittorie',s=>s.w,v=>v],wp:['% vittorie',s=>s.wp,v=>Math.round(v*100)+'%'],n:['Partite',s=>s.n,v=>v],sc:['SC guadagnati',s=>s.sc,v=>v.toLocaleString('it-IT')+' SC'],jpw:['Jackpot conquistati',s=>s.jpw,v=>v]};
 function drawSt(){
  const b=$('#sb'),K=ST_.k;
  if(!FB||!G){b.innerHTML='<div class="card"><p style="margin:0">Serve un gruppo: entra o creane uno da LOBBY.</p></div>';return}
@@ -803,7 +821,7 @@ function drawSt(){
   if(ST_.sub==='s')h+=`<div class="kvg">${kv('K/D',s.kd.toFixed(2))}${kv('Kill totali',s.k)}${kv('Morti (colpi ricevuti)',s.h)}${kv('Eliminazioni definitive',s.o)}${kv('Partite',s.n)}${kv('Vinte',s.w)}${kv('Perse',s.l)}${kv('Pareggi',s.d)}${kv('% vittorie',Math.round(s.wp*100)+'%')}${kv('Tempo di gioco',fT(s.t))}${kv('Posizione per kill','#'+rank('k'))}${kv('Posizione per vittorie','#'+rank('w'))}${kv('Splash Coins',bal(p).toLocaleString('it-IT'))}${kv('SC guadagnati',s.sc.toLocaleString('it-IT'))}</div>`;
   else if(ST_.sub==='p')h+=s.gs.slice().reverse().map(g=>{const w=g.result.winners||[],e=w.includes(p)?(g.result.tie?'P':'V'):'S',x=g.result.table[p];return`<div class="lr" style="cursor:default"><b style="width:22px;color:${e==='V'?'var(--green)':e==='S'?'var(--red)':'var(--gold)'}">${e}</b><span class="nn">${esc(g.name)}<small style="display:block;color:var(--mut);font-weight:600">${esc(g.mode)} · ${fD(g.en)}</small></span><span class="vv" style="font-size:13px">${x.k}K ${x.h}D</span></div>`}).join('')||'<div class="card"><p style="margin:0">Nessuna partita.</p></div>';
   else if(ST_.sub==='v')h+=s.gs.filter(g=>(g.result.winners||[]).includes(p)&&!g.result.tie).reverse().map(g=>`<div class="card" style="margin-top:0;margin-bottom:10px"><b>${esc(g.name)}</b><p style="margin:4px 0 0">${esc(g.mode)} · ${fD(g.en)}</p><p style="margin:4px 0 0">Contro: ${Object.keys(g.result.table).filter(q=>!(g.result.winners||[]).includes(q)||(g.result.winners||[]).length===1&&q!==p).filter(q=>q!==p).map(q=>esc(nmOf(q))).join(', ')||'—'}</p></div>`).join('')||'<div class="card"><p style="margin:0">Nessuna vittoria ancora.</p></div>';
-  else if(ST_.sub==='r')h+=`<div class="kvg">${kv('Più kill in una partita',s.best)}${kv('Serie di vittorie',s.bs)}${kv('Partita più lunga',fT(s.long))}${kv('Tempo totale',fT(s.t))}</div>`;
+  else if(ST_.sub==='r')h+=`<div class="kvg">${kv('Più kill in una partita',s.best)}${kv('Serie di vittorie',s.bs)}${kv('Partita più lunga',fT(s.long))}${kv('Tempo totale',fT(s.t))}${kv('Jackpot conquistati',s.jpw)}${kv('Valore jackpot vinti',s.jpv.toLocaleString('it-IT')+' SC')}${kv('Jackpot più alto',s.jpm.toLocaleString('it-IT')+' SC')}</div>`;
   else{
    const o=MB.filter(m=>m.pid!==p);if(!ST_.vs||ST_.vs===p)ST_.vs=(o[0]||{}).pid;
    h+=ch('vs',o.map(m=>[m.pid,m.name]),ST_.vs);
@@ -914,7 +932,7 @@ $('#tgl').onclick=async e=>{
   }
   if(d.act==='endgo'){
    const R=fold(g,PL.slice().sort(),SH),w=manualResult(g,R),units=g.teams?new Set(w.map(p=>g.teams[p])).size:w.length;
-   await FB.d.doc(base).update({status:'ended',endedAt:SV(),result:{winners:w.length?w:PL.slice(),reason:'manual',tie:!w.length||units>1,table:tableOf(g,R.S,R,w)}});
+   await FB.d.doc(base).update({status:'ended',endedAt:SV(),result:{winners:w.length?w:PL.slice(),reason:'manual',tie:!w.length||units>1,jp:(g.mode==='Jackpot'&&w.length===1)?jackpotAt(g.cfg,R.st,Date.now()):0,table:tableOf(g,R.S,R,w)}});
    modal('#tgs',false);return;
   }
   if(d.act==='cancelgo'){await FB.d.doc(base).update({status:'cancelled'});modal('#tgs',false);return}
@@ -930,8 +948,9 @@ setInterval(()=>{
  if(!$('#live').classList.contains('on'))return;
  const g=curGame();if(!g)return;
  if((g.cfg||{}).mw)mwTick(g);
+ if(g.mode==='Jackpot')drawLive();
  const st=gms(g),f=n=>String(n).padStart(2,'0');
- if(TIMED.includes(g.mode)&&!(g.cfg||{}).nolim){const left=Math.max(0,st+((g.cfg||{}).dur||15)*60000-Date.now());$('#lv_t').textContent='Restano '+f(Math.floor(left/60000))+':'+f(Math.floor(left/1000)%60);if(left===0&&!finShown)drawLive()}
+ if(durMin(g)){const left=Math.max(0,st+durMin(g)*60000-Date.now());$('#lv_t').textContent='Restano '+f(Math.floor(left/60000))+':'+f(Math.floor(left/1000)%60);if(left===0&&!finShown)drawLive()}
  else{const el=Math.max(0,Date.now()-st);$('#lv_t').textContent='Trascorso '+f(Math.floor(el/60000))+':'+f(Math.floor(el/1000)%60)}
 },1000);
 setInterval(()=>{
