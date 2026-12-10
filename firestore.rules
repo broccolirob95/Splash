@@ -7,6 +7,10 @@ service cloud.firestore {
       return get(/databases/$(db)/documents/members/$(request.auth.uid)).data.pid;
     }
 
+    function isMember(gid) {
+      return exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
+    }
+
     // Collegamento dispositivo -> profilo (solo il proprio)
     match /members/{uid} {
       allow read: if signed() && request.auth.uid == uid;
@@ -16,7 +20,7 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Codici di recupero: si possono leggere solo conoscendo il codice, mai elencare
+    // Codici di recupero: si leggono solo conoscendo il codice, mai elencare
     match /recovery/{code} {
       allow get: if signed();
       allow list: if false;
@@ -42,6 +46,103 @@ service cloud.firestore {
         allow read: if signed() && myPid() == pid;
         allow create: if signed() && getAfter(/databases/$(db)/documents/profiles/$(pid)).data.owner == request.auth.uid;
         allow update, delete: if false;
+      }
+
+      // Gruppi a cui appartiene il profilo (solo il proprietario)
+      match /joined/{gid} {
+        allow read, delete: if signed() && myPid() == pid;
+        allow create: if signed() && myPid() == pid
+          && request.resource.data.keys().hasOnly(['name']);
+        allow update: if false;
+      }
+    }
+
+    // Gruppi privati: si entra conoscendo il codice (che è l'id del gruppo)
+    match /groups/{gid} {
+      allow get: if signed();
+      allow list: if false;
+      allow create: if signed()
+        && request.resource.data.keys().hasOnly(['name', 'ownerPid', 'createdAt'])
+        && request.resource.data.ownerPid == myPid()
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30;
+      allow update, delete: if false;
+
+      match /members/{pid} {
+        allow read: if signed()
+          && exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
+        allow create: if signed() && myPid() == pid
+          && existsAfter(/databases/$(db)/documents/groups/$(gid))
+          && request.resource.data.keys().hasOnly(['role', 'joinedAt'])
+          && (request.resource.data.role == 'member'
+              || getAfter(/databases/$(db)/documents/groups/$(gid)).data.ownerPid == pid);
+        allow delete: if signed() && myPid() == pid;
+        allow update: if false;
+      }
+
+      // Partite del gruppo
+      match /games/{gameId} {
+        allow read: if signed() && isMember(gid);
+        allow create: if signed() && isMember(gid)
+          && request.resource.data.organizerPid == myPid()
+          && request.resource.data.status == 'lobby'
+          && request.resource.data.keys().hasOnly(['name', 'mode', 'organizerPid', 'status', 'whenTs', 'rules', 'cfg', 'createdAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 30
+          && request.resource.data.rules.size() <= 30;
+        allow update: if signed() && resource.data.organizerPid == myPid()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startedAt', 'special', 'teams'])
+          && (!('teams' in request.resource.data) || request.resource.data.teams is map)
+          && request.resource.data.status in ['live', 'cancelled']
+          && (!('special' in request.resource.data) || request.resource.data.special is string)
+          && (request.resource.data.status == 'cancelled' || resource.data.status == 'lobby');
+        // fine partita rilevata da un giocatore (il risultato si ricalcola dal registro dei colpi)
+        allow update: if signed() && isMember(gid)
+          && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(myPid()))
+          && resource.data.status == 'live'
+          && request.resource.data.status == 'ended'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt', 'result']);
+        allow delete: if false;
+
+        match /players/{pid} {
+          allow read: if signed() && isMember(gid);
+          allow create: if signed() && myPid() == pid && isMember(gid)
+            && request.resource.data.keys().hasOnly(['joinedAt'])
+            && getAfter(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby';
+          allow delete: if signed() && myPid() == pid
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby';
+          allow update: if false;
+        }
+
+        // Registro dei colpi: si aggiunge soltanto, mai si riscrive
+        match /shots/{sid} {
+          allow read: if signed() && isMember(gid);
+          allow create: if signed() && isMember(gid)
+            && request.resource.data.keys().hasOnly(['by', 'target', 't'])
+            && request.resource.data.by == myPid()
+            && request.resource.data.by != request.resource.data.target
+            && request.resource.data.t == request.time
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'live'
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.by))
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.target));
+          allow update: if signed()
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.organizerPid == myPid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['void', 'voidKind', 'by', 'target', 'editedAt'])
+            && (!('void' in request.resource.data) || request.resource.data.void is bool)
+            && (!('editedAt' in request.resource.data) || request.resource.data.editedAt == request.time)
+            && request.resource.data.by != request.resource.data.target
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.by))
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.target));
+          allow delete: if false;
+        }
+
+        // Storico delle correzioni dell'organizzatore
+        match /audit/{aid} {
+          allow read: if signed() && isMember(gid);
+          allow create: if signed()
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.organizerPid == myPid()
+            && request.resource.data.keys().hasOnly(['type', 'shot', 'text', 'at'])
+            && request.resource.data.at == request.time;
+          allow update, delete: if false;
+        }
       }
     }
   }
