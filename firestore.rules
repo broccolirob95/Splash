@@ -113,7 +113,7 @@ service cloud.firestore {
           && request.resource.data.status == 'lobby'
           && request.resource.data.keys().hasOnly(['name', 'mode', 'organizerPid', 'status', 'whenTs', 'rules', 'cfg', 'createdAt'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 30
-          && request.resource.data.rules.size() <= 30;
+          && request.resource.data.rules.size() <= 40;
         allow update: if signed() && resource.data.organizerPid == myPid()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'startedAt', 'special', 'teams'])
           && (!('teams' in request.resource.data) || request.resource.data.teams is map)
@@ -131,11 +131,28 @@ service cloud.firestore {
         match /players/{pid} {
           allow read: if signed() && isMember(gid);
           allow create: if signed() && myPid() == pid && isMember(gid)
-            && request.resource.data.keys().hasOnly(['joinedAt'])
+            && request.resource.data.keys().hasOnly(['joinedAt', 'equip'])
+            && (!('equip' in request.resource.data) || (request.resource.data.equip is list && request.resource.data.equip.size() <= 20))
             && getAfter(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby';
           allow delete: if signed() && myPid() == pid
             && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby';
-          allow update: if false;
+          allow update: if signed() && myPid() == pid
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'lobby'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['equip'])
+            && request.resource.data.equip is list && request.resource.data.equip.size() <= 20;
+        }
+
+        // Uso degli oggetti in partita
+        match /uses/{uid} {
+          allow read: if signed() && isMember(gid);
+          allow create: if signed() && isMember(gid)
+            && request.resource.data.keys().hasOnly(['by', 'item', 't'])
+            && request.resource.data.by == myPid()
+            && request.resource.data.item in defPrices().keys()
+            && request.resource.data.t == request.time
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'live'
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.by));
+          allow update, delete: if false;
         }
 
         // Registro dei colpi: si aggiunge soltanto, mai si riscrive
@@ -174,6 +191,10 @@ service cloud.firestore {
 
     // Lettura di tutti gli acquisti (statistiche e BAG)
     match /{path=**}/purchases/{id} {
+      allow read: if signed();
+    }
+
+    match /{path=**}/players/{id} {
       allow read: if signed();
     }
 
