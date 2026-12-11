@@ -130,7 +130,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 19</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 20</div>
   </div>
 </section>
 
@@ -306,7 +306,7 @@ function Wheel(el,items,onSel,onTap){
 /* ambiente */
 for(let i=0;i<9;i++){const b=document.createElement('i');b.className='bub';const s=8+Math.random()*30;b.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${14+Math.random()*16}s;animation-delay:${-Math.random()*20}s`;$('#bubs').appendChild(b)}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id))}
-let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+let tt;function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),Math.max(2200,String(m).length*65))}
 
 /* identità online (Firebase) con ripiego locale */
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -322,7 +322,7 @@ function paint(){try{paintSC()}catch(e){}
 const modal=(id,on)=>$(id).classList.toggle('on',on);
 const err=e=>toast(e&&e.code==='permission-denied'?'Operazione non permessa dalle regole':'Errore: '+String(e&&e.message||e).slice(0,70));
 function rcode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(12));let s='';b.forEach((x,i)=>{s+=a[x%32];if(i%4==3&&i<11)s+='-'});return s}
-function watch(pid){unsub&&unsub();unsub=FB.d.doc('profiles/'+pid).onSnapshot(s=>{if(s.exists){P.pid=pid;P.name=s.data().name;if(!unJ)watchGroups();if(!unEc.length)watchEcon();ls.set('splash_name',P.name);paint();modal('#ob',false)}},err)}
+function watch(pid){unsub&&unsub();unsub=FB.d.doc('profiles/'+pid).onSnapshot(s=>{if(s.exists){P.pid=pid;P.name=s.data().name;try{if(!unJ)watchGroups()}catch(e){err(e)}try{if(!unEc.length)watchEcon()}catch(e){err(e)}ls.set('splash_name',P.name);paint();modal('#ob',false)}},err)}
 function boot(){
  paint();
  if(!FB){if(!P.name)modal('#ob',true);return}
@@ -356,7 +356,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · versione 19';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 20';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -1248,7 +1248,7 @@ $('#itb').addEventListener('click',async e=>{
  if(b.dataset.q){QTY[CURIT]=Math.min(50,Math.max(1,(QTY[CURIT]||1)+ +b.dataset.q));drawItem();return}
  if(b.id==='itbuy'){
   const e2=eff(CURIT),q=QTY[CURIT]||1;
-  if(!FB||!P.pid){toast('Serve il profilo online');return}
+  if(!FB||!P.pid){whyNoProfile().then(toast);return}
   if(buyLock)return;if(bal(P.pid)<e2.p*q){toast('Crediti insufficienti');return}
   buyLock=true;setTimeout(()=>buyLock=false,1500);
   try{await FB.d.collection('profiles/'+P.pid+'/purchases').add({item:CURIT,qty:q,unit:e2.p,t:SV()});toast('Acquistato: '+e2.n+(q>1?' ×'+q:''));QTY[CURIT]=1;if(navigator.vibrate)navigator.vibrate(15)}catch(x){err(x)}
@@ -1257,8 +1257,18 @@ $('#itb').addEventListener('click',async e=>{
 $('#itm').addEventListener('click',e=>{if(e.target.id==='itm')modal('#itm',false)});
 $('#stb').addEventListener('click',e=>{const c=e.target.closest('[data-it]');if(c)openItem(c.dataset.it)});
 $('#bgb').addEventListener('click',e=>{const c=e.target.closest('[data-it]');if(c)openItem(c.dataset.it)});
-function openStore(){if(!FB||!P.pid){toast('Serve il profilo online');return}show('store');drawStore()}
-function openBag(){if(!FB||!P.pid){toast('Serve il profilo online');return}show('bag');drawBag()}
+async function whyNoProfile(){
+ if(!FB)return'Firebase non è attivo: '+FBWHY;
+ const u=FB.a.currentUser;if(!u)return'Accesso anonimo non riuscito: controlla Authentication e il dominio autorizzato in Firebase.';
+ try{
+  const m=await FB.d.doc('members/'+u.uid).get();
+  if(!m.exists)return'Questo dispositivo non è collegato a un profilo. Se hai già un profilo, usa il codice di recupero.';
+  const p=await FB.d.doc('profiles/'+m.data().pid).get();
+  return p.exists?'Il profilo esiste ma non si è ancora caricato: attendi qualche secondo e riprova.':'Il profilo collegato a questo dispositivo non esiste più.';
+ }catch(e){return'Errore di lettura ('+(e.code||e.message)+'): ricontrolla le regole di Firestore.'}
+}
+function openStore(){if(!FB||!P.pid){whyNoProfile().then(toast);return}show('store');drawStore()}
+function openBag(){if(!FB||!P.pid){whyNoProfile().then(toast);return}show('bag');drawBag()}
 $('#bk9').onclick=()=>home();$('#bk10').onclick=()=>home();$('#bk11').onclick=()=>sett();
 
 /* pannello amministratore: solo il proprietario dell'app */
