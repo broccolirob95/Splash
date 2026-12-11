@@ -130,7 +130,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 20</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 21</div>
   </div>
 </section>
 
@@ -356,7 +356,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 20';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 21';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -393,7 +393,7 @@ $('#shc').onclick=()=>$('#sh').classList.remove('on');
 $('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
 
 /* configurazione partita */
-const CF={'Last Man Standing':['vite','vinf','killg','dur','nolim','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','dur','nolim','maxp'],'Deathmatch':['dur','nolim','goal','ppk','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','dur','nolim','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','dur','nolim','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','ppk','rank','ff','maxp'],'Team Survival':['teams','compo','vite','dur','nolim','ff','maxp'],'Shared Lives':['teams','compo','viteT','dur','nolim','ff','maxp'],'Infection':['role:Primo infetto','dur','nolim','maxp'],'Jackpot':['vite','jpi','jpm','jpf','jpc','dur','nolim','maxp']};
+const CF={'Last Man Standing':['vite','vinf','killg','dur','nolim','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','dur','nolim','maxp'],'Deathmatch':['dur','nolim','goal','ppk','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','dur','nolim','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','dur','nolim','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','ppk','mw','mwf','mwm','rank','ff','maxp'],'Team Survival':['teams','compo','vite','dur','nolim','ff','maxp'],'Shared Lives':['teams','compo','viteT','dur','nolim','ff','maxp'],'Infection':['role:Primo infetto','dur','nolim','maxp'],'Jackpot':['vite','jpi','jpm','jpf','jpc','dur','nolim','maxp']};
 const ST={vite:['Vite per giocatore',3,1,10,''],viteS:['Vite del giocatore singolo',6,1,30,''],viteA:['Vite di ogni avversario',3,1,10,''],viteT:['Vite comuni per squadra',10,1,50,''],round:['Round',1,1,9,''],teams:['Numero di squadre',2,2,6,''],dur:['Durata',15,5,120,' min'],goal:['Punteggio obiettivo',10,3,100,' pt'],killg:['Kill necessarie per vincere',10,3,100,' kill'],maxp:['Numero massimo di partecipanti',10,2,30,''],mwf:['Frequenza imprevisti (ogni circa)',20,15,120,' min'],mwm:['Numero massimo di imprevisti',3,1,10,''],r1:['Premio primo posto',200,0,10000,' SC'],r2:['Premio secondo posto',100,0,10000,' SC'],r3:['Premio terzo posto',60,0,10000,' SC'],r4:['Premio dal quarto posto in poi',25,0,10000,' SC'],rk:['Crediti per ogni kill',10,0,1000,' SC'],ppk:['Punti per ogni kill',1,1,10,' pt'],jpi:['Jackpot iniziale',1000,100,1000000,' SC'],jpm:['Moltiplicatore',1.5,1.1,5,'×'],jpf:['Il jackpot cresce ogni',30,5,720,' min'],jpc:['Limite massimo del jackpot (0 = nessuno)',0,0,10000000,' SC'],maxeq:['Numero massimo di oggetti equipaggiabili',5,0,20,''],idur:['Durata degli effetti a tempo (0 = predefinita)',0,0,600,' min']};
 const STEP={dur:5,mwf:5,r1:50,r2:50,r3:10,r4:5,rk:5,jpi:500,jpm:0.1,jpf:5,jpc:5000,idur:5},DEF={Jackpot:{vite:1}};
 const SEG={compo:['Composizione squadre',['Casuale','Manuale']]};
@@ -411,7 +411,7 @@ function openCfg(){
   else if(x.startsWith('note:'))h+=`<div class="card"><p style="margin:0;color:var(--txt)">${x.slice(5)}</p></div>`;
  });
  h+=`<details class="card"><summary>Premi in Splash Coins (SC)</summary><div style="margin-top:10px">${['r1','r2','r3','r4','rk'].map(x=>{const[a,v,,,u]=ST[x];CV[x]=v;return`<div style="padding:8px 0"><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}).join('')}</div></details>`;
- {const cm=ITEMS.filter(x=>!x.soon&&x.id!=='THIEF'&&modeOk(x.id,md.n));h+=`<details class="card"><summary>Oggetti speciali</summary><div style="margin-top:10px">${tg('c_items','OGGETTI SPECIALI','Sì: i giocatori possono portare oggetti dalla BAG',false)}<div id="itx" style="display:none"><label style="display:block;margin:10px 0 4px;color:var(--mut);font-size:13px;font-weight:800">Oggetti ammessi</label>${cm.map(x=>tg('ci_'+x.id,eff(x.id).n,'',true)).join('')}${['maxeq','idur'].map(x=>{const[a,v,,,u]=ST[x];CV[x]=v;return`<div style="padding:8px 0"><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}).join('')}</div></div></details>`}
+ {const cm=ITEMS.filter(x=>!x.soon&&modeOk(x.id,md.n));h+=`<details class="card"><summary>Oggetti speciali</summary><div style="margin-top:10px">${tg('c_items','OGGETTI SPECIALI','Sì: i giocatori possono portare oggetti dalla BAG',false)}<div id="itx" style="display:none"><label style="display:block;margin:10px 0 4px;color:var(--mut);font-size:13px;font-weight:800">Oggetti ammessi</label>${cm.map(x=>tg('ci_'+x.id,eff(x.id).n,'',true)).join('')}${['maxeq','idur'].map(x=>{const[a,v,,,u]=ST[x];CV[x]=v;return`<div style="padding:8px 0"><label>${a}</label><div class="stp"><button data-s="${x}" data-d="-1">−</button><b id="c_${x}">${v}${u}</b><button data-s="${x}" data-d="1">+</button></div></div>`}).join('')}</div></div></details>`}
  const opt=[];
  if(k.includes('nolim'))opt.push(tg('c_nolim','Senza limite di tempo','La partita termina solo con la vittoria',!TIMED.includes(md.n)));
  if(k.includes('vinf'))opt.push(tg('c_vinf','Vite infinite','Si vince raggiungendo il numero di kill stabilito',false));
@@ -559,7 +559,7 @@ async function createGame(L){
  try{await b.commit();toast('Partita creata');openGM(id)}catch(e){err(e)}
 }
 let EQ={},EQP=false;
-const allowedItems=g=>{const c=g.cfg||{};return c.items?ITEMS.filter(x=>(c.itemsOk||[]).includes(x.id)&&modeOk(x.id,g.mode)&&!x.soon&&x.id!=='THIEF'):[]};
+const allowedItems=g=>{const c=g.cfg||{};return c.items?ITEMS.filter(x=>(c.itemsOk||[]).includes(x.id)&&modeOk(x.id,g.mode)&&!x.soon):[]};
 function openEq(join){
  const g=GM.find(x=>x.id===CUR);if(!g)return;
  EQP=join;EQ={};((PLD[P.pid]&&PLD[P.pid].equip)||[]).forEach(id=>EQ[id]=(EQ[id]||0)+1);
@@ -658,7 +658,7 @@ let PLD={},US=[],PLS=[],unU=null;
 function fold(g,pl,shots){
  const cfg=g.cfg||{},M=g.mode,sp=g.special,T=g.teams||{},ff=!!cfg.ff,L0=M==='Hardcore'?1:(cfg.vite||3),st=gms(g),dur=durMin(g)*60000,end=dur?st+dur:Infinity,S={},TP={},TE=new Set(),feed=[],ord=[],iord=[];
  const tms=[...new Set(pl.map(p=>T[p]).filter(x=>x!==undefined))],mem=t=>pl.filter(p=>T[p]===t);
- const MW=(M==='Deathmatch'&&cfg.mw&&pl.length)?mwEvents(g,pl):[];
+ const MW=((M==='Deathmatch'||M==='Team Deathmatch')&&cfg.mw&&pl.length)?mwEvents(g,pl):[];
  const IT=!!cfg.items,ok=id=>IT&&(cfg.itemsOk||[]).includes(id)&&modeOk(id,M);
  let ended=null;
  const note=(ms,text,id)=>feed.push({id:id||undefined,ms,text});
@@ -668,7 +668,7 @@ function fold(g,pl,shots){
   const mmId=Object.keys(MMX).filter(i=>eq[i]).sort((a,b)=>MMX[b]-MMX[a])[0];
   Object.keys(MMX).forEach(i=>delete eq[i]);if(mmId)eq[mmId]=1;
   const xl=(!cfg.vinf&&IM.EXTRA_LIFE.includes(M))?(eq.EXTRA_LIFE||0):0;
-  S[p]={lives:(M==='One vs All'?(p===sp?(cfg.viteS||6):(cfg.viteA||3)):L0)+(M==='Shared Lives'?0:xl),kills:0,hits:0,pts:0,out:false,fled:false,inf:M==='Infection'&&p===sp,eq,used:{},act:[],venArmed:0,lastArmed:false,lastTrig:null,pois:null,mm:mmId?MMX[mmId]:1};
+  S[p]={lives:(M==='One vs All'?(p===sp?(cfg.viteS||6):(cfg.viteA||3)):L0)+(M==='Shared Lives'?0:xl),kills:0,hits:0,pts:0,out:false,fled:false,inf:M==='Infection'&&p===sp,eq,eq0:{...eq},used:{},act:[],venArmed:0,thiefArmed:0,nukeArmed:0,gai:[],sto:[],nuked:false,lastArmed:false,lastTrig:null,pois:null,mm:mmId?MMX[mmId]:1};
  });
  tms.forEach(t=>TP[t]=M==='Shared Lives'?(cfg.viteT||10)+mem(t).reduce((a,p)=>a+(S[p].eq.EXTRA_LIFE||0),0):0);
  const len=id=>((cfg.idur>0?cfg.idur:(eff(id).dur||0)))*60000;
@@ -721,7 +721,7 @@ function fold(g,pl,shots){
   }else if(M==='Infection'){
    a.kills++;t.hits++;t.inf=true;iord.push(tg);note(ms,line,id);note(ms,nmOf(tg)+' è stato infettato');
   }else if(M==='Team Deathmatch'){
-   a.kills++;t.hits++;if(!same)TP[T[by]]+=(cfg.ppk||1);note(ms,line,id);
+   a.kills++;t.hits++;let pt=(cfg.ppk||1);const evt=MW.find(e=>!e.used&&ms>=e.st&&ms<e.st+600000&&e.target===tg);if(evt&&!same){evt.used=true;pt=3*(cfg.ppk||1);note(ms,'MOST WANTED! '+nmOf(by)+' ottiene '+pt+' punti per la squadra',id)}if(!same)TP[T[by]]+=pt;note(ms,line,id);
    if(TP[T[by]]>=(cfg.goal||10))ended={reason:'goal',winners:mem(T[by]),ms};
   }else if(M==='Team Survival'){
    a.kills++;t.hits++;t.lives--;note(ms,line,id);if(t.lives<=0){t.out=true;ord.push(tg);note(ms,nmOf(tg)+' è stato eliminato')}
@@ -743,11 +743,11 @@ function fold(g,pl,shots){
  const useItem=u=>{
   const a=S[u.by],id=u.item;if(!a||a.out||!IT)return;
   if(!(a.eq[id]>(a.used[id]||0)))return;
-  if(MMX[id]||id==='EXTRA_LIFE'||id==='THIEF'||id==='INVISIBILITY')return;
+  if(MMX[id]||id==='EXTRA_LIFE'||id==='INVISIBILITY')return;
   const ms=u.ms,L=len(id),push=k=>a.act.push({k,src:id,from:ms,to:ms+L,done:false});
   if(id==='IMMUNITY')push('imm');else if(id==='REFLECT_SHIELD')push('ref');else if(id==='REVENGE_SHIELD')push('rev');
   else if(id==='SPECIAL_SHIELD')push('spc');else if(id==='ANTI_VENOM')push('av');
-  else if(id==='LAST_SHIELD')a.lastArmed=true;else if(id==='VENOM')a.venArmed++;
+  else if(id==='LAST_SHIELD')a.lastArmed=true;else if(id==='VENOM')a.venArmed++;else if(id==='THIEF')a.thiefArmed++;else if(id==='NUKE')a.nukeArmed++;
   else if(id==='ESCAPE'){if(M==='Wanted'&&u.by===sp)return;a.out=true;a.fled=true;ord.push(u.by)}
   else return;
   a.used[id]=(a.used[id]||0)+1;
@@ -762,6 +762,20 @@ function fold(g,pl,shots){
   const a=S[by],t=S[tg],line=nmOf(by)+' ha colpito '+nmOf(tg);
   if(a.pois===tg)continue;
   if(a.lastTrig&&s.ms>=a.lastTrig.from&&s.ms<a.lastTrig.to)continue;
+  if(a.thiefArmed>0){
+   const cand=[];
+   t.act.forEach(x=>{if(!x.done&&s.ms>=x.from&&s.ms<x.to)cand.push(x.src)});
+   if(t.venArmed>0)cand.push('VENOM');if(t.nukeArmed>0)cand.push('NUKE');
+   if(t.lastArmed||(t.lastTrig&&s.ms>=t.lastTrig.from&&s.ms<t.lastTrig.to))cand.push('LAST_SHIELD');
+   if(cand.length){
+    cand.sort((x,y)=>eff(y).p-eff(x).p);const it=cand[0];
+    const ef=t.act.find(x=>x.src===it&&!x.done&&s.ms>=x.from&&s.ms<x.to);
+    if(ef)ef.done=true;else if(it==='VENOM')t.venArmed--;else if(it==='NUKE')t.nukeArmed--;else{t.lastArmed=false;t.lastTrig=null}
+    t.used[it]=Math.max(0,(t.used[it]||0)-1);t.eq[it]=Math.max(0,(t.eq[it]||0)-1);if(!t.eq[it])delete t.eq[it];
+    a.thiefArmed--;a.eq[it]=(a.eq[it]||0)+1;a.gai.push(it);t.sto.push(it);
+    note(s.ms,'THIEF — '+nmOf(by)+' ruba '+nameOf(it)+' a '+nmOf(tg),s.id);
+   }
+  }
   if(imm(tg,s.ms)){note(s.ms,'IMMUNITY — COLPO ANNULLATO ('+nmOf(tg)+')',s.id);continue}
   if(actAt(tg,'ref',s.ms)){
    note(s.ms,'SCUDO SPECCHIO — '+nmOf(by)+' perde una vita',s.id);
@@ -770,6 +784,7 @@ function fold(g,pl,shots){
   }
   if(t.pois&&t.pois!==by&&!cfg.vinf){t.lives=1;note(s.ms,'VENOM — '+nmOf(tg)+' è eliminato dal colpo di '+nmOf(by),s.id)}
   applyHit(by,tg,s.ms,s.id,line);
+  if(a.nukeArmed>0){a.nukeArmed--;t.nuked=true;if(!t.out){t.out=true;t.lives=0;ord.push(tg);note(s.ms,'NUKE — '+nmOf(tg)+' è eliminato e perde tutti gli oggetti portati',s.id)}}
   if(a.venArmed>0&&IM.VENOM.includes(M)){
    a.venArmed--;
    if(!t.out&&!t.pois){
@@ -784,7 +799,7 @@ function fold(g,pl,shots){
   sweep(s.ms);
  }
  if(!ended&&dur&&Date.now()>end){
-  const lv=pl.filter(p=>!S[p].fled);
+  const lv=pl.filter(p=>!S[p].fled&&!S[p].nuked);
   if(M==='Wanted')ended={reason:'wtime',winners:[sp],ms:end};
   else if(M==='Team Deathmatch'){const mx=Math.max(...tms.map(t=>TP[t])),top=tms.filter(t=>TP[t]===mx);ended={reason:'time',winners:top.flatMap(mem).filter(p=>!S[p].fled),ms:end,tie:top.length>1}}
   else if(M==='Deathmatch'){const mx=Math.max(...lv.map(p=>S[p].pts)),w=lv.filter(p=>S[p].pts===mx);ended={reason:'time',winners:w,ms:end,tie:w.length>1}}
@@ -863,7 +878,7 @@ function placeOf(g,R,W){
   return rank;
  }
  const win=p=>w.includes(p)?1:0;let ord;
- if(M==='Deathmatch'||(g.cfg||{}).vinf)ord=pl.slice().sort((a,b)=>win(b)-win(a)||(M==='Deathmatch'?S[b].pts-S[a].pts:0)||byK(a,b));
+ if(M==='Deathmatch'||(g.cfg||{}).vinf)ord=pl.slice().sort((a,b)=>win(b)-win(a)||(S[a].out-S[b].out)||((S[a].out&&S[b].out)?(R.ord||[]).indexOf(b)-(R.ord||[]).indexOf(a):0)||(M==='Deathmatch'?S[b].pts-S[a].pts:0)||byK(a,b));
  else if(M==='Wanted')ord=pl.slice().sort((a,b)=>win(b)-win(a)||byK(a,b));
  else if(M==='Infection'){const io=R.iord||[];ord=pl.slice().sort((a,b)=>win(b)-win(a)||io.indexOf(b)-io.indexOf(a))}
  else{const el=R.ord||[];ord=pl.slice().sort((a,b)=>win(b)-win(a)||(S[a].out-S[b].out)||(S[a].out&&S[b].out?el.indexOf(b)-el.indexOf(a):(S[b].lives-S[a].lives||byK(a,b))))}
@@ -887,7 +902,7 @@ function itState(x,id,now){
  const ac=x.act.find(e=>e.src===id&&!e.done&&now>=e.from&&now<e.to);
  if(ac)return{st:'active',left:ac.to-now};
  if(id==='LAST_SHIELD'&&x.lastTrig&&now>=x.lastTrig.from&&now<x.lastTrig.to)return{st:'active',left:x.lastTrig.to-now};
- if((id==='VENOM'&&x.venArmed>0)||(id==='LAST_SHIELD'&&x.lastArmed))return{st:'armed',left:0};
+ if((id==='VENOM'&&x.venArmed>0)||(id==='THIEF'&&x.thiefArmed>0)||(id==='NUKE'&&x.nukeArmed>0)||(id==='LAST_SHIELD'&&x.lastArmed))return{st:'armed',left:0};
  if(u>=cnt)return{st:x.act.some(e=>e.src===id&&!e.done&&now>=e.to)?'expired':'spent',left:0};
  return{st:'avail',left:0};
 }
@@ -1063,7 +1078,7 @@ function mwTick(g){
  R.MW.forEach(e=>{if(e.st<=now&&now<e.st+600000&&!e.used&&!mwSeen.has(e.k)){mwSeen.add(e.k);toast('MOST WANTED: '+nmOf(e.target)+'!');if(navigator.vibrate)navigator.vibrate([40,30,40])}});
  drawLive();
 }
-const tableOf=(g,S,R,W)=>{const rk=placeOf(g,R,W||[]),t={};Object.keys(S).forEach(p=>t[p]={k:S[p].kills,h:S[p].hits,p:S[p].pts,l:S[p].lives,o:S[p].out,t:(g.teams&&g.teams[p]!==undefined)?g.teams[p]:-1,r:rk[p]||0,eq:Object.entries(S[p].eq||{}).flatMap(([id,n])=>Array(n).fill(id)),esc:!!S[p].fled,mm:S[p].mm||1});return t};
+const tableOf=(g,S,R,W)=>{const rk=placeOf(g,R,W||[]),t={};Object.keys(S).forEach(p=>t[p]={k:S[p].kills,h:S[p].hits,p:S[p].pts,l:S[p].lives,o:S[p].out,t:(g.teams&&g.teams[p]!==undefined)?g.teams[p]:-1,r:rk[p]||0,eq:Object.entries(S[p].eq0||{}).flatMap(([id,n])=>Array(n).fill(id)),us:Object.entries(S[p].used||{}).flatMap(([id,n])=>Array(n).fill(id)),sto:S[p].sto||[],gai:S[p].gai||[],nk:!!S[p].nuked,esc:!!S[p].fled,mm:S[p].mm||1});return t};
 function manualResult(g,R){
  const S=R.S,M=g.mode,pl=Object.keys(S).filter(p=>!S[p].fled),T=g.teams||{},cfg=g.cfg||{};
  const top=(a,f)=>{if(!a.length)return[];const mx=Math.max(...a.map(f));return a.filter(x=>f(x)===mx)};
@@ -1176,6 +1191,7 @@ const IC={
  MONEY_MAKER_2:'<circle cx="24" cy="24" r="18" fill="#d9e2ee" stroke="#8d9bb0" stroke-width="3"/><text x="24" y="30.5" text-anchor="middle" font-size="17" font-weight="900" fill="#26303f">×4</text>',
  MONEY_MAKER_3:'<circle cx="24" cy="24" r="18" fill="#ffc83d" stroke="#b8860b" stroke-width="3"/><text x="24" y="29.5" text-anchor="middle" font-size="14.5" font-weight="900" fill="#4a3000">×10</text><path d="M37 5v6M34 8h6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
  ESCAPE:'<path d="M9 7h19v34H9z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 10l8 3v22l-8 6" fill="#ffffff22" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 24h20M36 18l6 6-6 6" fill="none" stroke="#ff8a1f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ NUKE:'<circle cx="22" cy="29" r="14" fill="#2a2f45" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="24" r="3.5" fill="#fff" fill-opacity=".45"/><path d="M31 19l5-5" stroke="#ffc83d" stroke-width="3" stroke-linecap="round"/><path d="M39 5v7M35.500 8.500h7M43 12l-4 4" stroke="#ff8a1f" stroke-width="2.500" stroke-linecap="round"/><path d="M15 33h14" stroke="#ff3b4e" stroke-width="3" stroke-linecap="round"/>',
  INVISIBILITY:'<path d="M4 24c6-9 14-13 20-13s14 4 20 13c-6 9-14 13-20 13S10 33 4 24z" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 3.5"/><circle cx="24" cy="24" r="6" fill="#fff" fill-opacity=".5"/><path d="M8 41L40 7" stroke="#ff3b4e" stroke-width="3.5" stroke-linecap="round"/>'
 };
 const GEN='Tutte le modalità (si applicano le regole della modalità).';
@@ -1188,11 +1204,12 @@ const ITEMS=[
  {id:'LAST_SHIELD',n:'ULTIMA DIFESA',p:400,dur:60,dt:'immunità · armato fino alla fine della partita',s:'Si attiva quando resti con una sola vita e garantisce un\'ora di immunità.',h:'Attivazione manuale: rimane armato fino a quando possiedi una sola vita. A quel punto scatta in automatico e ti dà un\'ora di immunità.',l:'Durante l\'immunità non puoi attaccare.',k:'Modalità a vite.'},
  {id:'IMMUNITY',n:'IMMUNITY',p:600,dur:60,dt:'',s:'Immunità totale per un\'ora, mantenendo la possibilità di attaccare.',h:'Attivazione manuale. Per un\'ora i colpi ricevuti vengono annullati e puoi continuare ad attaccare normalmente.',l:'Un solo utilizzo per copia.',k:GEN},
  {id:'VENOM',n:'VENOM',p:1000,dur:0,dt:'Armato fino al primo colpo valido (nessuna scadenza)',s:'Avvelena il bersaglio del primo colpo valido: muore al successivo colpo di un altro avversario.',h:'Attivazione manuale. Al primo colpo valido l\'avvelenato non può colpire l\'avvelenatore e muore al successivo colpo ricevuto da un altro avversario, anche con vite residue. Se muore l\'avvelenatore, muore anche l\'avvelenato. Se restano solo loro due, vince l\'avvelenatore.',l:'Catene di avvelenamenti e priorità con gli altri oggetti sono ancora da definire.',k:'Modalità individuali a eliminazione.',tag:'Regole da completare'},
- {id:'THIEF',n:'THIEF',p:750,dur:0,dt:'Armato fino al primo furto',s:'Ruba un bonus attivo al primo avversario colpito che ne possiede uno.',h:'Attivazione manuale: rimane armato fino al primo colpo utile contro un avversario con un bonus attivo, a cui lo ruba. Animazione e notifica per entrambi, furto registrato nel feed.',l:'Da definire se il furto sia permanente o riguardi solo l\'effetto, e le interazioni con scudi e VENOM.',k:GEN,tag:'Prezzo e regole provvisori'},
+ {id:'THIEF',n:'THIEF',p:750,dur:0,dt:'Armato fino al primo furto',s:'Ruba in modo permanente un bonus attivo al primo avversario colpito che ne possiede uno.',h:'Attivazione manuale: rimane armato fino al primo colpo utile contro un avversario con un bonus attivo, che ti viene rubato in modo permanente. Nessuno scudo lo blocca e può rubare anche un VENOM armato. L\'oggetto rubato resta tuo e lo usi quando vuoi.',l:'Un solo furto per copia. Se ci sono più bonus attivi ruba il più costoso (regola provvisoria). Gli oggetti rubati restano al ladro anche se perde la partita.',k:GEN,tag:'Prezzo e regole provvisori'},
  {id:'MONEY_MAKER_1',n:'MONEY MAKER I',p:1000,dur:0,dt:'Per tutta la partita',s:'Moltiplica ×2 i crediti ottenuti per kill e piazzamento.',h:'Si attiva da solo all\'inizio. I crediti si accreditano a fine partita; il moltiplicatore non cambia kill, morti o classifica.',l:'Massimo un MONEY MAKER equipaggiato, non cumulabile. Non moltiplica jackpot, bottini e premi speciali.',k:GEN,tag:'Prezzo provvisorio'},
  {id:'MONEY_MAKER_2',n:'MONEY MAKER II',p:2500,dur:0,dt:'Per tutta la partita',s:'Moltiplica ×4 i crediti ottenuti per kill e piazzamento.',h:'Si attiva da solo all\'inizio. I crediti si accreditano a fine partita; il moltiplicatore non cambia kill, morti o classifica.',l:'Massimo un MONEY MAKER equipaggiato, non cumulabile. Non moltiplica jackpot, bottini e premi speciali.',k:GEN,tag:'Prezzo provvisorio'},
  {id:'MONEY_MAKER_3',n:'MONEY MAKER III',p:4000,dur:0,dt:'Per tutta la partita',s:'Moltiplica ×10 i crediti ottenuti per kill e piazzamento.',h:'Si attiva da solo all\'inizio. I crediti si accreditano a fine partita; il moltiplicatore non cambia kill, morti o classifica.',l:'Massimo un MONEY MAKER equipaggiato, non cumulabile. Non moltiplica jackpot, bottini e premi speciali.',k:GEN,tag:'Prezzo provvisorio'},
  {id:'ESCAPE',n:'ESCAPE',p:450,dur:0,dt:'Istantaneo',s:'Abbandoni la partita conservando tutti gli altri oggetti equipaggiati.',h:'Attivazione manuale mentre sei ancora vivo: esci definitivamente dalla partita (non puoi rientrare né vincere), conservi tutti gli altri oggetti portati e perdi solo la copia di ESCAPE usata.',l:'Non utilizzabile durante la fuga di GOLDEN TICKET.',k:GEN},
+ {id:'NUKE',n:'NUKE',p:30000,dur:0,dt:'Armato fino al primo colpo valido (nessuna scadenza)',s:'Con un solo colpo elimina il bersaglio, anche nel Deathmatch.',h:'Attivazione manuale: resta armato fino al primo colpo valido. Il bersaglio è eliminato all\'istante, non può rientrare e perde tutti gli oggetti portati in partita, anche quelli non utilizzati (non quelli rimasti nella BAG).',l:'Un solo utilizzo per copia. Gli scudi attivi del bersaglio valgono come per un normale colpo (regola provvisoria).',k:GEN,tag:'Regole provvisorie'},
  {id:'INVISIBILITY',n:'INVISIBILITY',p:250,dur:0,dt:'—',s:'Nasconde la posizione agli avversari.',h:'Funzionerà quando verrà introdotto il GPS.',l:'Non ancora acquistabile: arriverà con il GPS.',k:'Richiede il GPS.',tag:'In arrivo con il GPS',soon:true}
 ];
 let CFGI={},OWNER=undefined,PUR=[],unEc=[],QTY={},buyLock=false,CURIT=null;
@@ -1202,9 +1219,20 @@ const fmtM=m=>m>=60&&m%60===0?(m/60)+(m===60?' ora':' ore'):m+' min';
 const durTxt=e=>e.dur>0?(fmtM(e.dur)+(e.dt?' · '+e.dt:'')):e.dt;
 const iconOf=(id,sz)=>`<svg viewBox="0 0 48 48" style="width:${sz||64}px;height:${sz||64}px" aria-hidden="true">${IC[id]}</svg>`;
 const spent=pid=>PUR.filter(x=>x.pid===pid).reduce((a,x)=>a+x.qty*x.unit,0);
-const lostOf=(pid,id)=>EG.reduce((a,g)=>{const x=g.result.table[pid];if(!x||!x.eq)return a;const w=g.result.winners||[],lose=!w.includes(pid)&&!g.result.tie;if(!lose)return a;
- if(x.esc)return a+(id==='ESCAPE'?1:0);return a+x.eq.filter(i=>i===id).length},0);
-const owned=(pid,id)=>PUR.filter(x=>x.pid===pid&&x.item===id).reduce((a,x)=>a+x.qty,0)-lostOf(pid,id);
+const nOf=(l,id)=>(l||[]).filter(i=>i===id).length;
+const lostOf=(pid,id)=>EG.reduce((a,g)=>{
+ const x=g.result.table[pid];if(!x||!x.eq)return a;
+ const w=g.result.winners||[],win=w.includes(pid),manual=g.result.reason==='manual',stolen=nOf(x.sto,id);
+ let c=0;
+ if(x.nk)c=nOf(x.eq,id);
+ else if(manual)c=win?0:nOf(x.us,id);
+ else if(win||g.result.tie)c=0;
+ else if(x.esc)c=id==='ESCAPE'?1:0;
+ else c=nOf(x.eq,id);
+ return a+Math.max(c,stolen);
+},0);
+const gainOf=(pid,id)=>EG.reduce((a,g)=>{const x=g.result.table[pid];return a+(x?nOf(x.gai,id):0)},0);
+const owned=(pid,id)=>PUR.filter(x=>x.pid===pid&&x.item===id).reduce((a,x)=>a+x.qty,0)-lostOf(pid,id)+gainOf(pid,id);
 const committed=(pid,id,except)=>{const open=new Set(GM.map(x=>x.id));return PLS.filter(x=>x.pid===pid&&open.has(x.game)&&x.game!==except).reduce((a,x)=>a+x.equip.filter(i=>i===id).length,0)};
 const sc=n=>Math.round(n).toLocaleString('it-IT')+' SC';
 function watchEcon(){

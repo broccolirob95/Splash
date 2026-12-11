@@ -10,7 +10,7 @@ service cloud.firestore {
     function defPrices() {
       return {'EXTRA_LIFE': 1000, 'ANTI_VENOM': 350, 'SPECIAL_SHIELD': 350, 'REFLECT_SHIELD': 500,
               'REVENGE_SHIELD': 300, 'LAST_SHIELD': 400, 'IMMUNITY': 600, 'VENOM': 1000, 'THIEF': 750,
-              'MONEY_MAKER_1': 1000, 'MONEY_MAKER_2': 2500, 'MONEY_MAKER_3': 4000, 'ESCAPE': 450, 'INVISIBILITY': 250};
+              'MONEY_MAKER_1': 1000, 'MONEY_MAKER_2': 2500, 'MONEY_MAKER_3': 4000, 'ESCAPE': 450, 'INVISIBILITY': 250, 'NUKE': 30000};
     }
     function itemPrice(item) {
       return (exists(/databases/$(db)/documents/config/items)
