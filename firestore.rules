@@ -7,6 +7,19 @@ service cloud.firestore {
       return get(/databases/$(db)/documents/members/$(request.auth.uid)).data.pid;
     }
 
+    function defPrices() {
+      return {'EXTRA_LIFE': 1000, 'ANTI_VENOM': 350, 'SPECIAL_SHIELD': 350, 'REFLECT_SHIELD': 500,
+              'REVENGE_SHIELD': 300, 'LAST_SHIELD': 400, 'IMMUNITY': 600, 'VENOM': 1000, 'THIEF': 750,
+              'MONEY_MAKER_1': 1000, 'MONEY_MAKER_2': 2500, 'MONEY_MAKER_3': 4000, 'ESCAPE': 450, 'INVISIBILITY': 250};
+    }
+    function itemPrice(item) {
+      return (exists(/databases/$(db)/documents/config/items)
+              && ('prices' in get(/databases/$(db)/documents/config/items).data)
+              && (item in get(/databases/$(db)/documents/config/items).data.prices))
+        ? get(/databases/$(db)/documents/config/items).data.prices[item]
+        : defPrices()[item];
+    }
+
     function isMember(gid) {
       return exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
     }
@@ -49,6 +62,19 @@ service cloud.firestore {
       }
 
       // Gruppi a cui appartiene il profilo (solo il proprietario)
+      // Acquisti dello Store (registro che si aggiunge soltanto)
+      match /purchases/{id} {
+        allow read: if signed();
+        allow create: if signed() && myPid() == pid
+          && request.resource.data.keys().hasOnly(['item', 'qty', 'unit', 't'])
+          && request.resource.data.item in defPrices().keys()
+          && request.resource.data.qty is int
+          && request.resource.data.qty >= 1 && request.resource.data.qty <= 50
+          && request.resource.data.unit == itemPrice(request.resource.data.item)
+          && request.resource.data.t == request.time;
+        allow update, delete: if false;
+      }
+
       match /joined/{gid} {
         allow read, delete: if signed() && myPid() == pid;
         allow create: if signed() && myPid() == pid
@@ -144,6 +170,28 @@ service cloud.firestore {
           allow update, delete: if false;
         }
       }
+    }
+
+    // Lettura di tutti gli acquisti (statistiche e BAG)
+    match /{path=**}/purchases/{id} {
+      allow read: if signed();
+    }
+
+    // Proprietario dell'app e parametri modificabili dello Store
+    match /config/owner {
+      allow read: if signed();
+      allow create: if signed()
+        && !exists(/databases/$(db)/documents/config/owner)
+        && request.resource.data.keys().hasOnly(['pid'])
+        && request.resource.data.pid == myPid();
+      allow update, delete: if false;
+    }
+    match /config/items {
+      allow read: if signed();
+      allow write: if signed()
+        && exists(/databases/$(db)/documents/config/owner)
+        && get(/databases/$(db)/documents/config/owner).data.pid == myPid()
+        && request.resource.data.keys().hasOnly(['names', 'prices', 'durs', 'descs']);
     }
   }
 }
