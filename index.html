@@ -105,6 +105,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
 .eqi.armed{opacity:1;border-color:var(--orange)}.eqi.active{opacity:1;border-color:var(--green);box-shadow:0 0 9px var(--green)}
 .eqi.spent,.eqi.off{opacity:.25;filter:grayscale(1)}.eqi.expired{opacity:.5;border:1.5px dashed var(--red)}
 .eqt{font-size:10px;color:var(--green);font-weight:800;margin-left:-2px}
+.sback{position:sticky;top:0;z-index:3;display:block;width:calc(100% + 44px);margin:-22px -22px 10px;padding:18px 22px 12px;background:var(--bg2);border:0;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;color:var(--aqua);font:800 17px inherit}
 @media (max-height:700px){.wheel{height:230px}}
 @media (prefers-reduced-motion:reduce){.bub{display:none}}
 </style>
@@ -130,7 +131,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 25</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 26</div>
   </div>
 </section>
 
@@ -233,7 +234,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
   <button class="back" id="obrec" style="margin-top:8px">Ho già un profilo</button>
   <span id="obr" style="display:none"><input id="obc" placeholder="Codice XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button class="btn ghost" id="obrg" style="width:100%">RECUPERA PROFILO</button></span>
 </div></div>
-<div class="sheet" id="tgs"><div style="max-height:80vh;overflow:auto"><h3 id="tgh" style="color:var(--aqua)">Chi hai colpito?</h3><div id="tgl"></div><button class="btn ghost" id="tgc" style="width:100%;margin-top:6px">CHIUDI</button></div></div>
+<div class="sheet" id="tgs"><div style="max-height:80vh;overflow:auto"><button class="sback" data-close="#tgs">‹ Indietro</button><h3 id="tgh" style="color:var(--aqua)">Chi hai colpito?</h3><div id="tgl"></div><button class="btn ghost" id="tgc" style="width:100%;margin-top:6px">CHIUDI</button></div></div>
 <div class="sheet" id="fin"><div style="max-height:86vh;overflow:auto"><div id="fnb"></div><button class="btn" id="fnc" style="width:100%;margin-top:6px">TORNA AL GRUPPO</button></div></div>
 <div class="sheet" id="gov"><div style="text-align:center"><div style="font-size:60px">💀</div><h3 style="color:var(--red);font-size:36px;letter-spacing:.06em;margin:4px 0">GAME OVER</h3><p id="gop" style="font-size:16px"></p><button class="btn" id="gox" style="width:100%">CONTINUA A GUARDARE</button></div></div>
 <div class="sheet" id="eqs"><div style="max-height:90vh;overflow:auto"><div id="eqb"></div></div></div>
@@ -369,7 +370,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 25';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 26';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -582,7 +583,7 @@ function openEq(join){
 function drawEq(){
  const g=GM.find(x=>x.id===CUR);if(!g)return;
  const items=allowedItems(g),mx=(g.cfg||{}).maxeq??5,used=Object.values(EQ).reduce((a,b)=>a+b,0),risk=Object.entries(EQ).reduce((a,[id,n])=>a+n*eff(id).p,0);
- $('#eqb').innerHTML=`<h3 style="color:var(--aqua)">Equipaggiamento</h3><p>Slot ${used}/${mx} · valore a rischio ${sc(risk)}</p>`+(items.map(x=>{const e=eff(x.id),fr=avail(P.pid,x.id,g.id),n=EQ[x.id]||0;return`<div class="row"><span style="display:flex;align-items:center;gap:10px">${iconOf(x.id,36)}<span>${esc(e.n)}<small>disponibili ${fr}</small></span></span><div class="stp" style="gap:8px"><button data-eq="${x.id}" data-d="-1">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-eq="${x.id}" data-d="1">+</button></div></div>`}).join('')||'<p>Nessun oggetto ammesso in questa partita.</p>')+`<button class="btn" id="eqok" style="width:100%;margin-top:12px">${EQP?'CONFERMA E ISCRIVITI':'CONFERMA EQUIPAGGIAMENTO'}</button><button class="btn ghost" id="eqx" style="width:100%;margin-top:8px">ANNULLA</button><p style="font-size:12.5px;margin-top:10px">Gli oggetti non selezionati restano al sicuro nella BAG. Chi perde la partita perde tutti gli oggetti portati; chi vince li conserva.</p>`;
+ $('#eqb').innerHTML=`<button class="sback" data-close="#eqs">‹ Indietro</button><h3 style="color:var(--aqua)">Equipaggiamento</h3><p>Slot ${used}/${mx} · valore a rischio ${sc(risk)}</p>`+(items.map(x=>{const e=eff(x.id),fr=avail(P.pid,x.id,g.id),n=EQ[x.id]||0;return`<div class="row"><span style="display:flex;align-items:center;gap:10px">${iconOf(x.id,36)}<span>${esc(e.n)}<small>disponibili ${fr}</small></span></span><div class="stp" style="gap:8px"><button data-eq="${x.id}" data-d="-1">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-eq="${x.id}" data-d="1">+</button></div></div>`}).join('')||'<p>Nessun oggetto ammesso in questa partita.</p>')+`<button class="btn" id="eqok" style="width:100%;margin-top:12px">${EQP?'CONFERMA E ISCRIVITI':'CONFERMA EQUIPAGGIAMENTO'}</button><button class="btn ghost" id="eqx" style="width:100%;margin-top:8px">ANNULLA</button><p style="font-size:12.5px;margin-top:10px">Gli oggetti non selezionati restano al sicuro nella BAG. Chi perde la partita perde tutti gli oggetti portati; chi vince li conserva.</p>`;
 }
 $('#eqb').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -944,7 +945,7 @@ function drawLiveItem(){
  const id=LCI.id,e=eff(id),t=itState(x,id,Date.now()),mine=LCI.p===P.pid,auto=id==='EXTRA_LIFE'||!!MMX[id];
  const names={avail:'Disponibile',armed:'Armato',active:'Attivo',spent:'Esaurito',expired:'Scaduto',off:'Disattivato'};
  const can=mine&&t.st==='avail'&&!auto&&!R.ended&&g.status==='live'&&!(id==='ESCAPE'&&g.mode==='Wanted'&&g.special===P.pid);
- $('#cib').innerHTML=`<div style="text-align:center">${iconOf(id,104)}<h3 style="color:var(--txt);font-size:24px;margin:6px 0 2px">${esc(e.n)}</h3><div style="color:var(--green);font-weight:800">${names[t.st]}${t.left?' · '+mmss(t.left):''}</div><div style="color:var(--mut);margin-top:4px">${esc(nmOf(LCI.p))} · ${x.eq[id]} ${x.eq[id]===1?'copia':'copie'}, ${x.used[id]||0} usate</div></div><div class="card"><label>Effetto</label><p style="margin:0;color:var(--txt)">${esc(e.h)}</p></div><div class="card"><label>Durata</label><p style="margin:0;color:var(--txt)">${esc(durTxt(e)||'—')}</p><label style="margin-top:10px">Limitazioni</label><p style="margin:0;color:var(--txt)">${esc(e.l)}</p></div>${can?'<button class="btn" id="ciuse" style="width:100%">USA</button>':(auto?'<p style="text-align:center;margin:8px 0">Si attiva da solo.</p>':'')}<button class="btn ghost" id="cix" style="width:100%;margin-top:10px">CHIUDI</button>`;
+ $('#cib').innerHTML=`<button class="sback" data-close="#cis">‹ Indietro</button><div style="text-align:center">${iconOf(id,104)}<h3 style="color:var(--txt);font-size:24px;margin:6px 0 2px">${esc(e.n)}</h3><div style="color:var(--green);font-weight:800">${names[t.st]}${t.left?' · '+mmss(t.left):''}</div><div style="color:var(--mut);margin-top:4px">${esc(nmOf(LCI.p))} · ${x.eq[id]} ${x.eq[id]===1?'copia':'copie'}, ${x.used[id]||0} usate</div></div><div class="card"><label>Effetto</label><p style="margin:0;color:var(--txt)">${esc(e.h)}</p></div><div class="card"><label>Durata</label><p style="margin:0;color:var(--txt)">${esc(durTxt(e)||'—')}</p><label style="margin-top:10px">Limitazioni</label><p style="margin:0;color:var(--txt)">${esc(e.l)}</p></div>${can?'<button class="btn" id="ciuse" style="width:100%">USA</button>':(auto?'<p style="text-align:center;margin:8px 0">Si attiva da solo.</p>':'')}<button class="btn ghost" id="cix" style="width:100%;margin-top:10px">CHIUDI</button>`;
 }
 function openLiveItem(p,id){LCI={p,id};modal('#cis',true);drawLiveItem()}
 const fClock=ms=>new Date(ms).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
@@ -1325,7 +1326,7 @@ function drawBag(){
 function openItem(id){CURIT=id;QTY[id]=QTY[id]||1;modal('#itm',true);drawItem()}
 function drawItem(){
  const id=CURIT;if(!id)return;const e=eff(id),q=QTY[id]||1,b=P.pid?bal(P.pid):0,tot=e.p*q,miss=Math.max(0,tot-b),n=P.pid?owned(P.pid,id):0;
- $('#itb').innerHTML=`<div style="text-align:center">${iconOf(id,104)}<h3 style="color:var(--txt);font-size:24px;margin:6px 0 2px">${esc(e.n)}</h3>${e.tag?`<div style="color:var(--orange);font-weight:800;font-size:13px">${esc(e.tag)}</div>`:''}<div style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">${sc(e.p)}</div></div>
+ $('#itb').innerHTML=`<button class="sback" data-close="#itm">‹ Indietro</button><div style="text-align:center">${iconOf(id,104)}<h3 style="color:var(--txt);font-size:24px;margin:6px 0 2px">${esc(e.n)}</h3>${e.tag?`<div style="color:var(--orange);font-weight:800;font-size:13px">${esc(e.tag)}</div>`:''}<div style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">${sc(e.p)}</div></div>
  <div class="card"><label>Descrizione</label><p style="margin:0;color:var(--txt)">${esc(e.s)}</p></div>
  <div class="card"><label>Funzionamento</label><p style="margin:0;color:var(--txt)">${esc(e.h)}</p></div>
  <div class="card"><label>Durata</label><p style="margin:0;color:var(--txt)">${esc(durTxt(e)||'—')}</p><label style="margin-top:10px">Limitazioni</label><p style="margin:0;color:var(--txt)">${esc(e.l)}</p><label style="margin-top:10px">Compatibilità</label><p style="margin:0;color:var(--txt)">${esc(e.k)}</p></div>
@@ -1443,7 +1444,7 @@ function openMk(id){
   else if(m.pay>0&&b<m.pay){miss='Ti mancano '+sc(m.pay-b);ok=false}
   else if(m.pay<0&&bal(m.seller)<-m.pay){miss='Il proponente non ha abbastanza crediti';ok=false}
  }
- $('#mkc').innerHTML=`<div style="text-align:center">${iconOf(m.give.item,96)}<h3 style="color:var(--txt);font-size:22px;margin:6px 0 2px">${esc(e.n)} ×${m.give.qty}</h3><div style="color:var(--mut)">${nP(m.seller)}${m.to?' → '+nP(m.to):''}</div><div style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">${m.kind==='sale'?sc(m.pay):'Scambio'}</div></div>
+ $('#mkc').innerHTML=`<button class="sback" data-close="#mks">‹ Indietro</button><div style="text-align:center">${iconOf(m.give.item,96)}<h3 style="color:var(--txt);font-size:22px;margin:6px 0 2px">${esc(e.n)} ×${m.give.qty}</h3><div style="color:var(--mut)">${nP(m.seller)}${m.to?' → '+nP(m.to):''}</div><div style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">${m.kind==='sale'?sc(m.pay):'Scambio'}</div></div>
  <div class="card"><label>Descrizione</label><p style="margin:0;color:var(--txt)">${esc(e.s)}</p>${m.kind==='swap'?`<label style="margin-top:10px">Chiede in cambio</label><p style="margin:0;color:var(--txt)">${askTxt(m)}</p>`:''}<label style="margin-top:10px">Disponibilità</label><p style="margin:0;color:var(--txt)">${m.status==='open'?'Disponibile':'Non più disponibile'}</p></div>
  ${mine?`<button class="btn ghost" id="mk_cancel" data-id="${esc(id)}" style="width:100%">ANNULLA OFFERTA</button>`:`<button class="btn" id="mk_acc" data-id="${esc(id)}" style="width:100%;${ok?'':'opacity:.45'}" ${ok?'':'disabled'}>${ok?(m.kind==='sale'?'ACQUISTA':'ACCETTA SCAMBIO'):'🔒 '+(m.kind==='sale'?'ACQUISTA':'ACCETTA SCAMBIO')}</button>${miss?`<p style="text-align:center;color:var(--red);font-weight:800;margin:8px 0 0">${miss}</p>`:''}`}
  <button class="btn ghost" id="mk_x" style="width:100%;margin-top:10px">CHIUDI</button>`;
@@ -1457,7 +1458,7 @@ function drawMkc(){
  const sel=(id,list,cur,lab)=>`<select class="sel" id="${id}">${list.map(x=>`<option value="${esc(x.v)}" ${x.v===cur?'selected':''}>${esc(x.l)}</option>`).join('')}</select>`;
  const itOpts=mine.map(x=>({v:x.id,l:eff(x.id).n+' (hai '+avail(me,x.id)+')'}));
  const stp=(id,v)=>`<div class="stp" style="margin-bottom:10px"><button data-mq="${id}" data-d="-1">−</button><b>${v}</b><button data-mq="${id}" data-d="1">+</button></div>`;
- let h=`<h3 style="color:var(--aqua)">Nuova operazione</h3><div class="seg" id="mk_seg" style="margin-bottom:12px">${[['sale','Vendi'],['swap','Scambia'],['gift','Regala']].map(([v,l])=>`<button data-mk="${v}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
+ let h=`<button class="sback" data-close="#mks">‹ Indietro</button><h3 style="color:var(--aqua)">Nuova operazione</h3><div class="seg" id="mk_seg" style="margin-bottom:12px">${[['sale','Vendi'],['swap','Scambia'],['gift','Regala']].map(([v,l])=>`<button data-mk="${v}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
  if(!mine.length)h+='<p>Non hai oggetti disponibili da offrire.</p>';
  else{
   h+=`<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">Oggetto che dai</label>${sel('mk_i',itOpts,MKF.item)}<label style="display:block;color:var(--mut);font-size:13px;margin:4px 0">Quantità</label>${stp('qty',MKF.qty)}`;
@@ -1525,6 +1526,16 @@ $('#mkc').addEventListener('click',async e=>{
 });
 $('#mks').addEventListener('click',e=>{if(e.target.id==='mks')modal('#mks',false)});
 $('#bk12').onclick=()=>home();
+document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){e.preventDefault();modal(c.dataset.close,false)}});
+['itb','cib','eqb','mkc','stb','bgb','mkb'].forEach(id=>{
+ const el=document.getElementById(id);if(!el)return;
+ const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let last=null;
+ Object.defineProperty(el,'innerHTML',{configurable:true,get(){return d.get.call(this)},set(v){
+  if(v===last)return;last=v;
+  const sc=this.classList.contains('scroll')?this:this.parentElement,y=sc?sc.scrollTop:0;
+  d.set.call(this,v);if(sc)sc.scrollTop=y;
+ }});
+});
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
