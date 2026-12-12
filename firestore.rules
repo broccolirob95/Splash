@@ -198,6 +198,17 @@ service cloud.firestore {
             && request.resource.data.equip is list && request.resource.data.equip.size() <= 20;
         }
 
+        // Bersaglio segreto della modalità Sicario: lo legge e lo scrive solo il proprietario
+        match /secret/{spid} {
+          allow read: if signed() && myPid() == spid;
+          allow create, update: if signed() && myPid() == spid
+            && request.resource.data.keys().hasOnly(['target'])
+            && request.resource.data.target != myPid()
+            && get(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)).data.status == 'live'
+            && exists(/databases/$(db)/documents/groups/$(gid)/games/$(gameId)/players/$(request.resource.data.target));
+          allow delete: if false;
+        }
+
         // Uso degli oggetti in partita
         match /uses/{uid} {
           allow read: if signed() && isMember(gid);
