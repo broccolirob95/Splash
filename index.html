@@ -130,7 +130,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 24</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 25</div>
   </div>
 </section>
 
@@ -269,7 +269,8 @@ const MODES=[
  {n:'Infection',c:'#8be31f',d:'Un infetto contro tutti: chi è colpito si infetta.',r:'Si parte con un solo infetto. I sani non possono sparare. Ogni sano colpito diventa infetto e da quel momento può colpire. Vince l\'ultimo sano rimasto.'},
  {n:'Jackpot',c:'#ffb703',d:'Resta l\'ultimo in piedi e vinci il montepremi che cresce.',r:'Una vita per giocatore, vince l\'ultimo sopravvissuto. Il vincitore conquista l\'intero jackpot, che parte da un valore iniziale e viene moltiplicato a intervalli regolari (di base ×1,5 ogni 30 minuti), anche quando l\'app è chiusa. Il vincitore riceve anche il premio ordinario del primo posto; gli altri i normali premi per piazzamento.'},
  {n:'Sicario',c:'#d6336c',d:'Un bersaglio segreto a testa: eliminalo e ne ricevi un altro.',r:'Una vita a testa. Ogni giocatore riceve in segreto un bersaglio, non necessariamente reciproco: più sicari possono cercare la stessa persona. Quando colpisci il tuo bersaglio lo elimini e ne ricevi subito un altro tra i rimasti. Nel pannello SPLASH vedi solo il tuo bersaglio. Vince l\'ultimo sopravvissuto.'},
- {n:'Primo sangue',c:'#ff6b35',d:'Tempo illimitato: vince chi colpisce per primo un avversario.',r:'Tutti contro tutti, senza limite di tempo. Il primo che registra un colpo valido contro un avversario vince subito la partita.'}
+ {n:'Primo sangue',c:'#ff6b35',d:'Tempo illimitato: vince chi colpisce per primo un avversario.',r:'Tutti contro tutti, senza limite di tempo. Il primo che registra un colpo valido contro un avversario vince subito la partita.'},
+ {n:'Catch Them All',c:'#00c2a8',d:'Colpisci almeno una volta tutti i partecipanti per vincere.',r:'Vite infinite e nessun limite di tempo. Vince il primo giocatore che colpisce almeno una volta tutti gli altri partecipanti. Nel pannello SPLASH i giocatori già colpiti sono segnati con una spunta.'}
 ];
 
 function Wheel(el,items,onSel,onTap){
@@ -368,7 +369,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 24';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 25';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -406,7 +407,7 @@ $('#shc').onclick=()=>$('#sh').classList.remove('on');
 $('#sh').onclick=e=>{if(e.target.id==='sh')$('#sh').classList.remove('on')};
 
 /* configurazione partita */
-const CF={'Last Man Standing':['vite','vinf','killg','dur','nolim','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','dur','nolim','maxp'],'Deathmatch':['dur','nolim','goal','ppk','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','dur','nolim','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','dur','nolim','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','ppk','mw','mwf','mwm','rank','ff','maxp'],'Team Survival':['teams','compo','vite','dur','nolim','ff','maxp'],'Shared Lives':['teams','compo','viteT','dur','nolim','ff','maxp'],'Infection':['role:Primo infetto','dur','nolim','maxp'],'Jackpot':['vite','jpi','jpm','jpf','jpc','dur','nolim','maxp'],'Sicario':['note:Una sola vita. Ognuno ha un bersaglio segreto: colpisci solo il tuo e ne riceverai un altro.','dur','nolim','maxp'],'Primo sangue':['note:Tempo illimitato. Vince chi colpisce per primo un avversario.','maxp']};
+const CF={'Last Man Standing':['vite','vinf','killg','dur','nolim','maxp'],'Hardcore':['note:Una sola vita per giocatore: un colpo e sei fuori.','dur','nolim','maxp'],'Deathmatch':['dur','nolim','goal','ppk','mw','mwf','mwm','rank','maxp'],'Life Stealer':['vite','vinf','killg','dur','nolim','maxp'],'One vs All':['viteS','viteA','role:Giocatore singolo','dur','nolim','maxp'],'Duel':['vite','round','maxp'],'Wanted':['dur','role:Wanted','maxp'],'Team Deathmatch':['teams','compo','dur','nolim','goal','ppk','mw','mwf','mwm','rank','ff','maxp'],'Team Survival':['teams','compo','vite','dur','nolim','ff','maxp'],'Shared Lives':['teams','compo','viteT','dur','nolim','ff','maxp'],'Infection':['role:Primo infetto','dur','nolim','maxp'],'Jackpot':['vite','jpi','jpm','jpf','jpc','dur','nolim','maxp'],'Sicario':['note:Una sola vita. Ognuno ha un bersaglio segreto: colpisci solo il tuo e ne riceverai un altro.','dur','nolim','maxp'],'Primo sangue':['note:Tempo illimitato. Vince chi colpisce per primo un avversario.','maxp'],'Catch Them All':['note:Vite infinite, nessun limite di tempo. Vince il primo che colpisce almeno una volta tutti i partecipanti.','maxp']};
 const ST={vite:['Vite per giocatore',3,1,10,''],viteS:['Vite del giocatore singolo',6,1,30,''],viteA:['Vite di ogni avversario',3,1,10,''],viteT:['Vite comuni per squadra',10,1,50,''],round:['Round',1,1,9,''],teams:['Numero di squadre',2,2,6,''],dur:['Durata',15,5,120,' min'],goal:['Punteggio obiettivo',10,3,100,' pt'],killg:['Kill necessarie per vincere',10,3,100,' kill'],maxp:['Numero massimo di partecipanti',10,2,30,''],mwf:['Frequenza imprevisti (ogni circa)',20,15,120,' min'],mwm:['Numero massimo di imprevisti',3,1,10,''],r1:['Premio primo posto',200,0,10000,' SC'],r2:['Premio secondo posto',100,0,10000,' SC'],r3:['Premio terzo posto',60,0,10000,' SC'],r4:['Premio dal quarto posto in poi',25,0,10000,' SC'],rk:['Crediti per ogni kill',10,0,1000,' SC'],ppk:['Punti per ogni kill',1,1,10,' pt'],jpi:['Jackpot iniziale',1000,100,1000000,' SC'],jpm:['Moltiplicatore',1.5,1.1,5,'×'],jpf:['Il jackpot cresce ogni',30,5,720,' min'],jpc:['Limite massimo del jackpot (0 = nessuno)',0,0,10000000,' SC'],maxeq:['Numero massimo di oggetti equipaggiabili',5,0,20,''],idur:['Durata degli effetti a tempo (0 = predefinita)',0,0,600,' min']};
 const STEP={dur:5,mwf:5,r1:50,r2:50,r3:10,r4:5,rk:5,jpi:500,jpm:0.1,jpf:5,jpc:5000,idur:5},DEF={Jackpot:{vite:1}};
 const SEG={compo:['Composizione squadre',['Casuale','Manuale']]};
@@ -651,7 +652,7 @@ $('#gmb').addEventListener('click',async e=>{
 $('#bk6').onclick=()=>{unP&&unP();unP=null;show('grp');drawG()};
 
 /* motore di gioco: stato calcolato dal registro dei colpi */
-const PLAYABLE=['Deathmatch','Last Man Standing','Hardcore','Life Stealer','Wanted','One vs All','Jackpot','Sicario','Primo sangue','Infection','Team Deathmatch','Team Survival','Shared Lives'],SPEC={'Wanted':'Wanted','One vs All':'Giocatore singolo','Infection':'Primo infetto'},SEL={},TSEL={};
+const PLAYABLE=['Deathmatch','Last Man Standing','Hardcore','Life Stealer','Wanted','One vs All','Jackpot','Sicario','Primo sangue','Catch Them All','Infection','Team Deathmatch','Team Survival','Shared Lives'],SPEC={'Wanted':'Wanted','One vs All':'Giocatore singolo','Infection':'Primo infetto'},SEL={},TSEL={};
 let SEC=null,SECLOAD=false,unSec=null,secBusy=false,GD=null,unGd=null,SH=[],unS=null,LG=null,endWritten=false,finShown=false,spLock=false,seen=new Set(),first=true,autoFor=null;
 const nmOf=p=>(MB.find(m=>m.pid===p)||{}).name||'?';
 const gms=g=>g.startedAt&&g.startedAt.toMillis?g.startedAt.toMillis():Date.now();
@@ -681,7 +682,7 @@ function fold(g,pl,shots){
   const mmId=Object.keys(MMX).filter(i=>eq[i]).sort((a,b)=>MMX[b]-MMX[a])[0];
   Object.keys(MMX).forEach(i=>delete eq[i]);if(mmId)eq[mmId]=1;
   const xl=(!cfg.vinf&&IM.EXTRA_LIFE.includes(M))?(eq.EXTRA_LIFE||0):0;
-  S[p]={lives:(M==='One vs All'?(p===sp?(cfg.viteS||6):(cfg.viteA||3)):L0)+(M==='Shared Lives'?0:xl),kills:0,hits:0,pts:0,out:false,fled:false,inf:M==='Infection'&&p===sp,eq,eq0:{...eq},used:{},act:[],venArmed:0,thiefArmed:0,nukeArmed:0,gai:[],sto:[],nuked:false,lastArmed:false,lastTrig:null,pois:null,mm:mmId?MMX[mmId]:1};
+  S[p]={lives:(M==='One vs All'?(p===sp?(cfg.viteS||6):(cfg.viteA||3)):L0)+(M==='Shared Lives'?0:xl),kills:0,hits:0,pts:0,out:false,fled:false,inf:M==='Infection'&&p===sp,caught:{},eq,eq0:{...eq},used:{},act:[],venArmed:0,thiefArmed:0,nukeArmed:0,gai:[],sto:[],nuked:false,lastArmed:false,lastTrig:null,pois:null,mm:mmId?MMX[mmId]:1};
  });
  tms.forEach(t=>TP[t]=M==='Shared Lives'?(cfg.viteT||10)+mem(t).reduce((a,p)=>a+(S[p].eq.EXTRA_LIFE||0),0):0);
  const len=id=>((cfg.idur>0?cfg.idur:(eff(id).dur||0)))*60000;
@@ -695,6 +696,8 @@ function fold(g,pl,shots){
    else if(pl.filter(p=>p!==sp).every(p=>S[p].out))ended={reason:'allout',winners:[sp],ms};
   }else if(M==='Team Survival'||M==='Shared Lives'){
    const al=tms.filter(x=>mem(x).some(p=>!S[p].out));if(al.length===1)ended={reason:'tlast',winners:mem(al[0]),ms};
+  }else if(M==='Catch Them All'){
+   for(const p of pl){const x=S[p];if(x.out)continue;const req=pl.filter(q=>q!==p&&!S[q].out);if(req.length&&req.every(q=>x.caught[q])){ended={reason:'catch',winners:[p],ms};break}}
   }else if(M==='Infection'){
    const sani=pl.filter(p=>!S[p].inf&&!S[p].out);if(sani.length===1)ended={reason:'lastsano',winners:sani,ms};
   }else if(['Last Man Standing','Hardcore','Life Stealer','Jackpot','Sicario'].includes(M)&&!cfg.vinf){
@@ -728,6 +731,7 @@ function fold(g,pl,shots){
    if(ev){ev.used=true;pts=3*(cfg.ppk||1);note(ms,'MOST WANTED! '+nmOf(by)+' ottiene '+pts+' punti',id)}
    a.kills++;a.pts+=pts;t.hits++;note(ms,line,id);
    if(a.pts>=(cfg.goal||10))ended={reason:'goal',winners:[by],ms};
+  }else if(M==='Catch Them All'){a.kills++;t.hits++;a.caught[tg]=true;note(ms,line+' ('+Object.keys(a.caught).length+'/'+(pl.length-1)+')',id);
   }else if(M==='Primo sangue'){a.kills++;t.hits++;note(ms,line,id);ended={reason:'blood',winners:[by],ms};
   }else if(M==='Wanted'){a.kills++;t.hits++;note(ms,line,id);ended={reason:'wanted',winners:[by],ms};
   }else if(M==='One vs All'){
@@ -830,6 +834,7 @@ function sortPl(S,M,sp){
  const k=Object.keys(S),byK=(a,b)=>S[b].kills-S[a].kills||S[a].hits-S[b].hits;
  if(M==='Deathmatch')k.sort((a,b)=>S[b].pts-S[a].pts||byK(a,b));
  else if(M==='Team Deathmatch'||M==='Shared Lives'||M==='Wanted'||(LG&&LG.cfg&&LG.cfg.vinf))k.sort(byK);
+ else if(M==='Catch Them All')k.sort((a,b)=>Object.keys(S[b].caught||{}).length-Object.keys(S[a].caught||{}).length||byK(a,b));
  else if(M==='Infection')k.sort((a,b)=>S[a].inf-S[b].inf||byK(a,b));
  else k.sort((a,b)=>S[a].out-S[b].out||S[b].lives-S[a].lives||S[b].kills-S[a].kills);
  if(M==='Wanted'||M==='One vs All'){const i=k.indexOf(sp);if(i>0){k.splice(i,1);k.unshift(sp)}}
@@ -845,7 +850,8 @@ function validTargets(g,S,me){
  if(g.teams)return ids.filter(p=>p!==me&&!S[p].out&&(ff||T[p]!==T[me]));
  return ids.filter(p=>p!==me&&!S[p].out);
 }
-function vvTxt(M,s,p,sp){
+function vvTxt(M,s,p,sp,n){
+ if(M==='Catch Them All')return`<b>${Object.keys(s.caught||{}).length}</b>/${n} colpiti`;
  if(M==='Deathmatch')return`<b>${s.pts}</b> pt · ${s.kills}K ${s.hits}D`;
  if(M==='Wanted')return p===sp?'<b>WANTED</b>':s.kills+'K';
  if(M==='Infection')return s.inf?'<b style="color:var(--red)">INFETTO</b>':'<b style="color:var(--green)">SANO</b>';
@@ -857,6 +863,7 @@ function meCard(g,me,R){
  const M=g.mode,sp=g.special,cfg=g.cfg||{},big=t=>`<div style="font:900 22px inherit">${t}</div>`,pp=t=>`<p style="margin:6px 0 0">${t}</p>`;
  if(!me)return'<label>Tu</label><p style="margin:0">Non sei iscritto a questa partita.</p>';
  if(M==='Sicario'){const t=SEC&&SEC.target,okT=t&&R.S[t]&&!R.S[t].out;return me.out?`<label>Tu</label><div style="font:900 22px inherit;color:var(--red)">Eliminato</div>${pp('Ora sei spettatore.')}`:`<label>Il tuo bersaglio · segreto</label>${big(okT?esc(nmOf(t)):'Assegnazione in corso…')}${pp('Una vita. Colpisci solo il tuo bersaglio: quando lo elimini ne ricevi un altro.')}`}
+ if(M==='Catch Them All'){const got=Object.keys(me.caught||{}).length,miss=Object.keys(R.S).filter(q=>q!==P.pid&&!R.S[q].out&&!(me.caught&&me.caught[q]));return`<label>Tu</label>${big(got+' / '+(Object.keys(R.S).length-1)+' colpiti')}${pp(miss.length?'Ti mancano: '+miss.map(q=>esc(nmOf(q))).join(', '):'Li hai colpiti tutti!')}`}
  if(M==='Primo sangue')return`<label>Tu</label>${big(me.out?'Fuori':'Colpisci per primo!')}${pp('Tempo illimitato: vince chi colpisce per primo un avversario.')}`;
  if(M==='Deathmatch')return`<label>Tu</label>${big(me.pts+' punti · '+me.kills+' kill · '+me.hits+' morti')}${cfg.goal?pp('Obiettivo: '+cfg.goal+' punti'):''}`;
  if(M==='Wanted')return sp===P.pid?`<label>Tu</label>${big('Sei il WANTED')}${pp('Non puoi sparare: evita di essere colpito fino alla fine del tempo.')}`:`<label>Tu</label>${big('Colpisci il Wanted')}${pp('Il primo che lo colpisce vince. Ricercato: '+esc(nmOf(sp)))}`;
@@ -897,6 +904,7 @@ function placeOf(g,R,W){
  }
  const win=p=>w.includes(p)?1:0;let ord;
  if(M==='Primo sangue'){pl.forEach(p=>rank[p]=win(p)?1:2);return rank}
+ if(M==='Catch Them All'){const cn=p=>Object.keys(S[p].caught||{}).length,o=pl.slice().sort((a,b)=>win(b)-win(a)||(S[a].out-S[b].out)||cn(b)-cn(a)||byK(a,b));o.forEach((p,i)=>rank[p]=win(p)?1:i+1);return rank}
  if(M==='Deathmatch'||(g.cfg||{}).vinf)ord=pl.slice().sort((a,b)=>win(b)-win(a)||(S[a].out-S[b].out)||((S[a].out&&S[b].out)?(R.ord||[]).indexOf(b)-(R.ord||[]).indexOf(a):0)||(M==='Deathmatch'?S[b].pts-S[a].pts:0)||byK(a,b));
  else if(M==='Wanted')ord=pl.slice().sort((a,b)=>win(b)-win(a)||byK(a,b));
  else if(M==='Infection'){const io=R.iord||[];ord=pl.slice().sort((a,b)=>win(b)-win(a)||io.indexOf(b)-io.indexOf(a))}
@@ -980,7 +988,7 @@ function drawLive(){
  pl.forEach((p,i)=>{
   let e=lb.querySelector('[data-p="'+CSS.escape(p)+'"]');if(!e){e=document.createElement('div');e.className='lbr';e.dataset.p=p;lb.appendChild(e)}
   const s=S[p];e.style.transform='translateY('+i*62+'px)';e.classList.toggle('out',s.out);e.classList.toggle('me',p===P.pid);e.style.borderLeft=g.teams&&g.teams[p]!==undefined?'4px solid '+TEAMS[g.teams[p]][1]:'';
-  e.innerHTML=`<b class="rk">${i+1}</b><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i><span class="nn">${esc(nmOf(p))}${eqHtml(p,S,Date.now())}</span><span class="vv">${vvTxt(M,s,p,g.special)}</span>`;
+  e.innerHTML=`<b class="rk">${i+1}</b><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i><span class="nn">${esc(nmOf(p))}${eqHtml(p,S,Date.now())}</span><span class="vv">${vvTxt(M,s,p,g.special,pl.length-1)}</span>`;
  });
  $('#lv_me').innerHTML=meCard(g,me,R);
  drawJP(g,R);
@@ -1029,7 +1037,7 @@ function rankOf(g,pid){
 }
 const bal=pid=>stats(pid,'').sc-spent(pid)+trCred(pid);
 function paintSC(){const e=$('#sc');if(e)e.textContent=(P.pid&&EG?bal(P.pid):0).toLocaleString('it-IT')+' SC'}
-const WHY={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',killg:'ha raggiunto il numero di kill necessario',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta',venom:'VENOM: l\'avvelenatore vince',blood:'ha tirato il primo sangue',manual:'partita terminata dall\'organizzatore'};
+const WHY={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',killg:'ha raggiunto il numero di kill necessario',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta',venom:'VENOM: l\'avvelenatore vince',blood:'ha tirato il primo sangue',catch:'ha colpito tutti i partecipanti',manual:'partita terminata dall\'organizzatore'};
 function renderFin(g){
  const r=g.result,T=r.table,pl=Object.keys(T).sort((a,b)=>(T[a].r||99)-(T[b].r||99)||T[b].k-T[a].k),w=r.winners||[],teams=pl.some(p=>T[p].t>=0),wt=teams?[...new Set(w.map(p=>T[p].t))]:[];
  const none=!w.length||(r.tie&&w.length===pl.length),wn=none?'Nessun vincitore':teams?wt.map(t=>'Squadra '+TEAMS[t][0]).join(' e '):w.map(p=>esc(nmOf(p))).join(' e '),many=teams?wt.length>1:w.length>1,jpv=(r.jp&&w.length===1)?r.jp:0;
@@ -1119,7 +1127,7 @@ $('#lv_sp').onclick=()=>{
  const S=fold(g,PL.slice().sort(),SH).S;
  const ts=validTargets(g,S,P.pid);
  $('#tgh').textContent='Chi hai colpito?';
- $('#tgl').innerHTML=ts.map(p=>`<button class="tgt" data-p="${esc(p)}"><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i>${esc(nmOf(p))}</button>`).join('')||'<p>Nessun bersaglio valido.</p>';
+ $('#tgl').innerHTML=ts.map(p=>`<button class="tgt" data-p="${esc(p)}"><i class="av sm">${esc((nmOf(p)[0]||'?').toUpperCase())}</i>${esc(nmOf(p))}${(S[P.pid]&&S[P.pid].caught&&S[P.pid].caught[p])?' ✓':''}</button>`).join('')||'<p>Nessun bersaglio valido.</p>';
  modal('#tgs',true);
 };
 const mwSeen=new Set();
@@ -1134,6 +1142,7 @@ function manualResult(g,R){
  const top=(a,f)=>{if(!a.length)return[];const mx=Math.max(...a.map(f));return a.filter(x=>f(x)===mx)};
  const teamTop=f=>{const ts=[...new Set(Object.values(T))],w=top(ts,f);return pl.filter(p=>w.includes(T[p]))};
  if(M==='Deathmatch')return top(pl,p=>S[p].pts);
+ if(M==='Catch Them All')return top(pl,p=>Object.keys(S[p].caught||{}).length);
  if(M==='Wanted')return[g.special];
  if(M==='Team Deathmatch')return teamTop(t=>R.TP[t]||0);
  if(M==='Shared Lives')return teamTop(t=>R.TP[t]||0);
