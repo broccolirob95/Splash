@@ -130,7 +130,7 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 21</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 23</div>
   </div>
 </section>
 
@@ -162,7 +162,8 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
     <div class="card" id="lv_me"></div>
     <div class="card" id="lv_tm" style="display:none"></div>
     <div class="card"><label>Classifica</label><div id="lv_lb" style="position:relative"></div></div>
-    <div class="card"><label>Ultimi eventi</label><div id="lv_fd"></div></div>
+    <div class="card"><label>Ultimi eventi</label><div id="lv_fd"></div>
+      <button class="back" id="lv_fa" style="padding:8px 0 0;font-size:14px">Tutti gli eventi ›</button></div>
   </div>
   <button class="splash" id="lv_sp">SPLASH</button>
 </section>
@@ -189,6 +190,12 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
   <button class="back" id="bk11">‹ Impostazioni</button>
   <h2>Pannello amministratore</h2>
   <div class="scroll" id="admb"></div>
+</section>
+
+<section class="view" id="mkt">
+  <button class="back" id="bk12">‹ Menu</button>
+  <h2>Market</h2>
+  <div class="scroll" id="mkb"></div>
 </section>
 
 <section class="view" id="cfg">
@@ -228,8 +235,10 @@ details.card summary{font-weight:800;color:var(--mut);font-size:14px;list-style:
 </div></div>
 <div class="sheet" id="tgs"><div style="max-height:80vh;overflow:auto"><h3 id="tgh" style="color:var(--aqua)">Chi hai colpito?</h3><div id="tgl"></div><button class="btn ghost" id="tgc" style="width:100%;margin-top:6px">CHIUDI</button></div></div>
 <div class="sheet" id="fin"><div style="max-height:86vh;overflow:auto"><div id="fnb"></div><button class="btn" id="fnc" style="width:100%;margin-top:6px">TORNA AL GRUPPO</button></div></div>
+<div class="sheet" id="gov"><div style="text-align:center"><div style="font-size:60px">💀</div><h3 style="color:var(--red);font-size:36px;letter-spacing:.06em;margin:4px 0">GAME OVER</h3><p id="gop" style="font-size:16px"></p><button class="btn" id="gox" style="width:100%">CONTINUA A GUARDARE</button></div></div>
 <div class="sheet" id="eqs"><div style="max-height:90vh;overflow:auto"><div id="eqb"></div></div></div>
 <div class="sheet" id="cis"><div style="max-height:90vh;overflow:auto"><div id="cib"></div></div></div>
+<div class="sheet" id="mks"><div style="max-height:92vh;overflow:auto"><div id="mkc"></div></div></div>
 <div class="sheet" id="itm"><div style="max-height:90vh;overflow:auto"><div id="itb"></div></div></div>
 <div class="toast" id="ts"></div>
 
@@ -240,6 +249,7 @@ const MENU=[
  {n:'Lobby',i:'👥',c:'#1e6bff',d:'Entra con codice o QR e ritrova gli amici prima del via.'},
  {n:'Store',i:'🛍️',c:'#ff8a1f',d:'Compra oggetti speciali con le tue Splash Coins.'},
  {n:'Bag',i:'🎒',c:'#2ee07a',d:'Gli oggetti che possiedi, al sicuro finché non li porti in partita.'},
+ {n:'Market',i:'🏪',c:'#ff5fa2',d:'Vendi, compra, scambia e regala oggetti con i giocatori del gruppo.'},
  {n:'Classifiche',i:'🏆',c:'#ffc83d',d:'Kill, K/D, vittorie: chi comanda davvero.'},
  {n:'Giocatori',i:'🧑‍🤝‍🧑',c:'#ff8a1f',d:'Profili e statistiche di tutto il gruppo.'},
  {n:'Archivio',i:'🗂️',c:'#2ee07a',d:'Tutte le partite giocate, con la cronologia dei colpi.'},
@@ -356,7 +366,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 21';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 23';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -380,6 +390,7 @@ $('#go1').onclick=()=>{
  else if(m.n==='Lobby')openG();
  else if(m.n==='Store')openStore();
  else if(m.n==='Bag')openBag();
+ else if(m.n==='Market')openMkt();
  else if(['Classifiche','Giocatori','Archivio'].includes(m.n)){ST_.k={Classifiche:'lb',Giocatori:'pl',Archivio:'arc'}[m.n];ST_.mode='';show('st');drawSt()}
  else{$('#i3').textContent=m.i;$('#t3').textContent=m.n;show('stub')}
 };
@@ -479,7 +490,7 @@ const SV=()=>firebase.firestore.FieldValue.serverTimestamp();
 function gcode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(6));return[...b].map(x=>a[x%32]).join('')}
 function watchGroups(){
  unJ=FB.d.collection('profiles/'+P.pid+'/joined').onSnapshot(q=>{
-  const d=q.docs[0];G=d?{id:d.id,name:d.data().name}:null;watchMembers();watchGames();watchEnded();
+  const d=q.docs[0];G=d?{id:d.id,name:d.data().name}:null;watchMembers();watchGames();watchEnded();try{watchMarket()}catch(e){}
   if(!G&&PENDING&&!pShown){pShown=true;openG()}else if($('#grp').classList.contains('on'))drawG();
  },err);
 }
@@ -568,14 +579,14 @@ function openEq(join){
 function drawEq(){
  const g=GM.find(x=>x.id===CUR);if(!g)return;
  const items=allowedItems(g),mx=(g.cfg||{}).maxeq??5,used=Object.values(EQ).reduce((a,b)=>a+b,0),risk=Object.entries(EQ).reduce((a,[id,n])=>a+n*eff(id).p,0);
- $('#eqb').innerHTML=`<h3 style="color:var(--aqua)">Equipaggiamento</h3><p>Slot ${used}/${mx} · valore a rischio ${sc(risk)}</p>`+(items.map(x=>{const e=eff(x.id),fr=owned(P.pid,x.id)-committed(P.pid,x.id,g.id),n=EQ[x.id]||0;return`<div class="row"><span style="display:flex;align-items:center;gap:10px">${iconOf(x.id,36)}<span>${esc(e.n)}<small>disponibili ${fr}</small></span></span><div class="stp" style="gap:8px"><button data-eq="${x.id}" data-d="-1">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-eq="${x.id}" data-d="1">+</button></div></div>`}).join('')||'<p>Nessun oggetto ammesso in questa partita.</p>')+`<button class="btn" id="eqok" style="width:100%;margin-top:12px">${EQP?'CONFERMA E ISCRIVITI':'CONFERMA EQUIPAGGIAMENTO'}</button><button class="btn ghost" id="eqx" style="width:100%;margin-top:8px">ANNULLA</button><p style="font-size:12.5px;margin-top:10px">Gli oggetti non selezionati restano al sicuro nella BAG. Chi perde la partita perde tutti gli oggetti portati; chi vince li conserva.</p>`;
+ $('#eqb').innerHTML=`<h3 style="color:var(--aqua)">Equipaggiamento</h3><p>Slot ${used}/${mx} · valore a rischio ${sc(risk)}</p>`+(items.map(x=>{const e=eff(x.id),fr=avail(P.pid,x.id,g.id),n=EQ[x.id]||0;return`<div class="row"><span style="display:flex;align-items:center;gap:10px">${iconOf(x.id,36)}<span>${esc(e.n)}<small>disponibili ${fr}</small></span></span><div class="stp" style="gap:8px"><button data-eq="${x.id}" data-d="-1">−</button><b style="min-width:26px;text-align:center">${n}</b><button data-eq="${x.id}" data-d="1">+</button></div></div>`}).join('')||'<p>Nessun oggetto ammesso in questa partita.</p>')+`<button class="btn" id="eqok" style="width:100%;margin-top:12px">${EQP?'CONFERMA E ISCRIVITI':'CONFERMA EQUIPAGGIAMENTO'}</button><button class="btn ghost" id="eqx" style="width:100%;margin-top:8px">ANNULLA</button><p style="font-size:12.5px;margin-top:10px">Gli oggetti non selezionati restano al sicuro nella BAG. Chi perde la partita perde tutti gli oggetti portati; chi vince li conserva.</p>`;
 }
 $('#eqb').addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  const g=GM.find(x=>x.id===CUR);if(!g)return;
  if(b.id==='eqx'){modal('#eqs',false);return}
  if(b.dataset.eq){
-  const id=b.dataset.eq,d=+b.dataset.d,mx=(g.cfg||{}).maxeq??5,used=Object.values(EQ).reduce((a,c)=>a+c,0),n=EQ[id]||0,fr=owned(P.pid,id)-committed(P.pid,id,g.id);
+  const id=b.dataset.eq,d=+b.dataset.d,mx=(g.cfg||{}).maxeq??5,used=Object.values(EQ).reduce((a,c)=>a+c,0),n=EQ[id]||0,fr=avail(P.pid,id,g.id);
   if(d>0){
    if(used>=mx){toast('Slot esauriti');return}
    if(n>=fr){toast('Non ne hai altri disponibili');return}
@@ -776,8 +787,9 @@ function fold(g,pl,shots){
     note(s.ms,'THIEF — '+nmOf(by)+' ruba '+nameOf(it)+' a '+nmOf(tg),s.id);
    }
   }
-  if(imm(tg,s.ms)){note(s.ms,'IMMUNITY — COLPO ANNULLATO ('+nmOf(tg)+')',s.id);continue}
-  if(actAt(tg,'ref',s.ms)){
+  const nk=a.nukeArmed>0;
+  if(!nk&&imm(tg,s.ms)){note(s.ms,'IMMUNITY — COLPO ANNULLATO ('+nmOf(tg)+')',s.id);continue}
+  if(!nk&&actAt(tg,'ref',s.ms)){
    note(s.ms,'SCUDO SPECCHIO — '+nmOf(by)+' perde una vita',s.id);
    if(valid(tg,by)&&!imm(by,s.ms))applyHit(tg,by,s.ms,s.id,nmOf(tg)+' riflette il colpo di '+nmOf(by));
    sweep(s.ms);continue;
@@ -795,7 +807,7 @@ function fold(g,pl,shots){
    }
   }
   const rv=actAt(tg,'rev',s.ms);
-  if(rv){rv.done=true;note(s.ms,'SCUDO VENDETTA — '+nmOf(tg)+' e '+nmOf(by)+' perdono una vita');loseLife(by,s.ms)}
+  if(rv&&!nk){rv.done=true;note(s.ms,'SCUDO VENDETTA — '+nmOf(tg)+' e '+nmOf(by)+' perdono una vita');loseLife(by,s.ms)}
   sweep(s.ms);
  }
  if(!ended&&dur&&Date.now()>end){
@@ -920,6 +932,13 @@ function drawLiveItem(){
  $('#cib').innerHTML=`<div style="text-align:center">${iconOf(id,104)}<h3 style="color:var(--txt);font-size:24px;margin:6px 0 2px">${esc(e.n)}</h3><div style="color:var(--green);font-weight:800">${names[t.st]}${t.left?' · '+mmss(t.left):''}</div><div style="color:var(--mut);margin-top:4px">${esc(nmOf(LCI.p))} · ${x.eq[id]} ${x.eq[id]===1?'copia':'copie'}, ${x.used[id]||0} usate</div></div><div class="card"><label>Effetto</label><p style="margin:0;color:var(--txt)">${esc(e.h)}</p></div><div class="card"><label>Durata</label><p style="margin:0;color:var(--txt)">${esc(durTxt(e)||'—')}</p><label style="margin-top:10px">Limitazioni</label><p style="margin:0;color:var(--txt)">${esc(e.l)}</p></div>${can?'<button class="btn" id="ciuse" style="width:100%">USA</button>':(auto?'<p style="text-align:center;margin:8px 0">Si attiva da solo.</p>':'')}<button class="btn ghost" id="cix" style="width:100%;margin-top:10px">CHIUDI</button>`;
 }
 function openLiveItem(p,id){LCI={p,id};modal('#cis',true);drawLiveItem()}
+const fClock=ms=>new Date(ms).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function allEvents(){
+ const g=curGame();if(!g)return;const R=fold(g,PL.slice().sort(),SH),org=g.organizerPid===P.pid;
+ $('#tgh').textContent='Tutti gli eventi';
+ $('#tgl').innerHTML=(org?'<p style="color:var(--mut);font-size:13px;margin:0 0 8px">Tocca un evento per correggerlo.</p>':'')+(R.feed.slice().reverse().map(f=>(org&&f.id)?`<button class="tgt" data-act="ev" data-id="${esc(f.id)}"><span style="color:var(--mut)">${fClock(f.ms)}</span>&nbsp;${esc(f.text)} ✎</button>`:`<div style="padding:6px 0;font-size:14.5px"><span style="color:var(--mut)">${fClock(f.ms)}</span> ${esc(f.text)}</div>`).join('')||'<p>Nessun evento.</p>');
+ modal('#tgs',true);
+}
 function openLive(){
  unU&&unU();US=[];
  unU=FB.d.collection(`groups/${G.id}/games/${CUR}/uses`).onSnapshot(q=>{US=q.docs.map(d=>{const x=d.data({serverTimestamps:'estimate'});return{id:d.id,by:x.by,item:x.item,void:!!x.void,ms:x.t&&x.t.toMillis?x.t.toMillis():Date.now()}});if($('#live').classList.contains('on'))drawLive()},err);
@@ -951,8 +970,9 @@ function drawLive(){
  const aw=(R.MW||[]).find(e=>!e.used&&Date.now()>=e.st&&Date.now()<e.st+600000&&!R.ended);
  if(aw){const left=Math.max(0,aw.st+600000-Date.now());$('#lv_me').innerHTML+=`<p style="margin:10px 0 0;color:var(--orange);font-weight:800">MOST WANTED: ${esc(nmOf(aw.target))} · il primo colpo vale 3 punti · ${String(Math.floor(left/60000)).padStart(2,'0')}:${String(Math.floor(left/1000)%60).padStart(2,'0')}</p>`}
  if($('#cis').classList.contains('on'))drawLiveItem();
- $('#lv_fd').innerHTML=R.feed.slice(-8).reverse().map(f=>`<div ${f.id?'data-ev="'+esc(f.id)+'" ':''}style="padding:5px 0;font-size:14.5px">${esc(f.text)}</div>`).join('')||'<p style="margin:0">Nessun colpo ancora.</p>';
+ $('#lv_fd').innerHTML=R.feed.slice(-8).reverse().map(f=>`<div ${f.id?'data-ev="'+esc(f.id)+'" ':''}style="padding:5px 0;font-size:14.5px"><span style="color:var(--mut);font-variant-numeric:tabular-nums">${fClock(f.ms)}</span> ${esc(f.text)}${(g.organizerPid===P.pid&&f.id)?' <span style="color:var(--aqua)">✎</span>':''}</div>`).join('')||'<p style="margin:0">Nessun colpo ancora.</p>';
  if(g.status==='cancelled'&&!finShown){finShown=true;$('#fnb').innerHTML='<div class="pop"><div style="font-size:52px">⛔</div><h3>Partita annullata</h3><p>Nessun vincitore e nessun premio.</p></div>';modal('#fin',true)}
+ if(me&&me.out&&!R.ended&&g.status==='live'&&!ls.get('splash_go_'+CUR)){ls.set('splash_go_'+CUR,'1');$('#gop').textContent=me.nuked?'Sei stato spazzato via da una NUKE.':me.fled?'Hai lasciato la partita.':'Sei stato eliminato. Puoi continuare a seguire la partita in diretta.';modal('#gov',true);if(navigator.vibrate)navigator.vibrate([80,50,80])}
  const can=!!me&&!me.out&&!R.ended&&g.status!=='cancelled'&&validTargets(g,S,P.pid).length>0;
  const sp=$('#lv_sp');sp.disabled=!can;sp.textContent=!me?'SPETTATORE':me.out?'SEI FUORI':R.ended?'FINITA':(g.mode==='Wanted'&&g.special===P.pid)?'SEI IL WANTED':'SPLASH';
  if(R.ended){
@@ -961,7 +981,7 @@ function drawLive(){
  }
 }
 function showFin(g,R,pl){
- if(finShown)return;finShown=true;
+ if(finShown)return;finShown=true;FINSHOWN.add(CUR);
  const wt=g.teams?[...new Set(R.ended.winners.map(p=>g.teams[p]))]:[],w=!R.ended.winners.length?'Nessun vincitore':g.teams?wt.map(t=>'Squadra '+TEAMS[t][0]).join(' e '):R.ended.winners.map(p=>esc(nmOf(p))).join(' e '),many=g.teams?wt.length>1:R.ended.winners.length>1,why={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',killg:'ha raggiunto il numero di kill necessario',manual:'partita terminata dall\'organizzatore',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta'}[R.ended.reason],mm=Math.max(0,Math.round((R.ended.ms-R.st)/60000));
  const rk=placeOf(g,R,R.ended.winners),jpv=(g.mode==='Jackpot'&&!R.ended.tie&&R.ended.winners.length===1)?jackpotAt(g.cfg,R.st,R.ended.ms):0,jpl=jpv?`<p style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">JACKPOT: ${jpv.toLocaleString('it-IT')} SC</p>`:'',sc=p=>rewardOf(g.cfg,rk[p],R.S[p].kills,R.S[p].mm)+((jpv&&rk[p]===1)?jpv:0);
  $('#fnb').innerHTML=`<div class="pop"><div style="font-size:52px">🏆</div><h3 style="color:var(--gold);font-size:28px">${w}</h3><p>${many?'Vincono':'Vince'} — ${why}. Durata: ${mm} min.</p>${jpl}${R.S[P.pid]?`<p style="color:var(--gold);font-weight:800;margin-top:6px">Hai guadagnato ${sc(P.pid)} SC</p>`:''}</div>`+pl.map((p,i)=>{const s=R.S[p];return`<div class="row"><span>${i+1}. ${esc(nmOf(p))}${g.teams?' ('+TEAMS[g.teams[p]][0]+')':''}</span><small>${g.mode==='Deathmatch'?s.pts+' pt · ':''}${s.kills}K ${s.hits}D${g.mode==='Deathmatch'?'':' · ♥ '+Math.max(0,s.lives)} · ${sc(p)} SC</small></div>`}).join('');
@@ -970,12 +990,15 @@ function showFin(g,R,pl){
 $('#fnc').onclick=()=>{modal('#fin',false);unS&&unS();unS=null;unU&&unU();unU=null;US=[];show('grp');drawG()};
 
 /* archivio, classifiche e profili: tutto calcolato dalle partite concluse */
-let EG=[],unE=null,ST_={k:'arc',mode:'',cat:'k',pid:null,sub:'s',vs:null};
+let FINSHOWN=new Set(),EGinit=false,EG=[],unE=null,ST_={k:'arc',mode:'',cat:'k',pid:null,sub:'s',vs:null};
 function watchEnded(){
  unE&&unE();unE=null;EG=[];if(!G)return;
  unE=FB.d.collection('groups/'+G.id+'/games').where('status','==','ended').onSnapshot(q=>{
   const t=v=>v&&v.toMillis?v.toMillis():0;
-  EG=q.docs.map(d=>{const x=d.data();return{id:d.id,name:x.name,mode:x.mode,cfg:x.cfg,result:x.result,st:t(x.startedAt),en:t(x.endedAt),dur:Math.max(0,t(x.endedAt)-t(x.startedAt))}}).filter(g=>g.result&&g.result.table).sort((a,b)=>a.en-b.en);
+  const prevIds=new Set(EG.map(x=>x.id));
+  EG=q.docs.map(d=>{const x=d.data();return{org:x.organizerPid,id:d.id,name:x.name,mode:x.mode,cfg:x.cfg,result:x.result,st:t(x.startedAt),en:t(x.endedAt),dur:Math.max(0,t(x.endedAt)-t(x.startedAt))}}).filter(g=>g.result&&g.result.table).sort((a,b)=>a.en-b.en);
+  if(EGinit)EG.filter(g=>!prevIds.has(g.id)&&g.result.table[P.pid]&&!FINSHOWN.has(g.id)).forEach(g=>{FINSHOWN.add(g.id);renderFin(g)});
+  EGinit=true;
   paintSC();if($('#st').classList.contains('on'))drawSt();
  },err);
 }
@@ -986,8 +1009,16 @@ function rankOf(g,pid){
  const w=g.result.winners||[];if(w.includes(pid))return 1;
  return 2+Object.keys(T).filter(q=>!w.includes(q)&&q!==pid&&T[q].k>x.k).length;
 }
-const bal=pid=>stats(pid,'').sc-spent(pid);
+const bal=pid=>stats(pid,'').sc-spent(pid)+trCred(pid);
 function paintSC(){const e=$('#sc');if(e)e.textContent=(P.pid&&EG?bal(P.pid):0).toLocaleString('it-IT')+' SC'}
+const WHY={goal:'ha raggiunto il punteggio obiettivo',time:'a tempo scaduto',last:'è l\'ultimo superstite',wanted:'ha colpito il Wanted',wtime:'il Wanted non è stato colpito in tempo',oneout:'il giocatore singolo è stato eliminato',allout:'tutti gli avversari sono stati eliminati',killg:'ha raggiunto il numero di kill necessario',lastsano:'è l\'ultimo sano rimasto',tlast:'è l\'ultima squadra rimasta',venom:'VENOM: l\'avvelenatore vince',manual:'partita terminata dall\'organizzatore'};
+function renderFin(g){
+ const r=g.result,T=r.table,pl=Object.keys(T).sort((a,b)=>(T[a].r||99)-(T[b].r||99)||T[b].k-T[a].k),w=r.winners||[],teams=pl.some(p=>T[p].t>=0),wt=teams?[...new Set(w.map(p=>T[p].t))]:[];
+ const none=!w.length||(r.tie&&w.length===pl.length),wn=none?'Nessun vincitore':teams?wt.map(t=>'Squadra '+TEAMS[t][0]).join(' e '):w.map(p=>esc(nmOf(p))).join(' e '),many=teams?wt.length>1:w.length>1,jpv=(r.jp&&w.length===1)?r.jp:0;
+ const sc2=p=>rewardOf(g.cfg,T[p].r||rankOf(g,p),T[p].k,T[p].mm)+((jpv&&w[0]===p)?jpv:0);
+ $('#fnb').innerHTML=`<div class="pop"><div style="font-size:56px">🏆</div><h3 style="color:var(--gold);font-size:28px">${wn}</h3><p>${none?'La partita è finita.':(many?'Vincono':'Vince')+' — '+(WHY[r.reason]||'')+'.'} Durata: ${Math.round(g.dur/60000)} min.</p>${jpv?`<p style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">JACKPOT: ${jpv.toLocaleString('it-IT')} SC</p>`:''}${T[P.pid]?`<p style="color:var(--gold);font-weight:800;margin-top:6px">Hai guadagnato ${sc2(P.pid).toLocaleString('it-IT')} SC</p>`:''}</div>`+pl.map((p,i)=>`<div class="row"><span>${T[p].r||i+1}. ${esc(nmOf(p))}${teams&&T[p].t>=0?' ('+TEAMS[T[p].t][0]+')':''}</span><small>${g.mode==='Deathmatch'?T[p].p+' pt · ':''}${T[p].k}K ${T[p].h}D · ${sc2(p).toLocaleString('it-IT')} SC</small></div>`).join('');
+ modal('#fin',true);if(navigator.vibrate)navigator.vibrate([60,40,60]);
+}
 function stats(pid,mode){
  const gs=EG.filter(g=>(!mode||g.mode===mode)&&g.result.table[pid]);const oc=(g,p)=>{const w=g.result.winners||[];return w.includes(p)?(g.result.tie?'P':'V'):'S'};
  const r={n:gs.length,k:0,h:0,o:0,w:0,d:0,t:0,best:0,bs:0,long:0,gs};let run=0;
@@ -1045,7 +1076,7 @@ $('#sb').addEventListener('click',async e=>{
    const sn=await FB.d.collection(`groups/${G.id}/games/${g.id}/shots`).get();
    const L=sn.docs.map(x=>({id:x.id,...x.data()})).filter(x=>!x.void&&x.t).sort((a,b)=>a.t.toMillis()-b.t.toMillis()||a.id.localeCompare(b.id)).slice(0,100);
    const T=g.result.table,pls=Object.keys(T).sort((a,b)=>T[b].k-T[a].k);
-   $('#tgl').innerHTML=`<p style="color:var(--gold);font-weight:800;margin-bottom:6px">Vince: ${(g.result.winners||[]).map(p=>esc(nmOf(p))).join(' e ')} · ${fT(g.dur)}</p>`+pls.map(p=>`<div class="row"><span>${esc(nmOf(p))}</span><small>${g.mode==='Deathmatch'?T[p].p+' pt · ':''}${T[p].k}K ${T[p].h}D</small></div>`).join('')+'<label style="display:block;margin:12px 0 6px;color:var(--mut);font-weight:800;font-size:13px">Cronologia dei colpi</label>'+(L.map(x=>`<div style="font-size:14px;padding:3px 0"><span style="color:var(--mut)">${String(Math.floor((x.t.toMillis()-g.st)/60000)).padStart(2,'0')}:${String(Math.floor((x.t.toMillis()-g.st)/1000)%60).padStart(2,'0')}</span> ${esc(nmOf(x.by))} ha colpito ${esc(nmOf(x.target))}</div>`).join('')||'<p>Nessun colpo registrato.</p>');
+   $('#tgl').innerHTML=`<p style="color:var(--gold);font-weight:800;margin-bottom:6px">Vince: ${(g.result.winners||[]).map(p=>esc(nmOf(p))).join(' e ')} · ${fT(g.dur)}</p>`+pls.map(p=>`<div class="row"><span>${esc(nmOf(p))}</span><small>${g.mode==='Deathmatch'?T[p].p+' pt · ':''}${T[p].k}K ${T[p].h}D</small></div>`).join('')+''+((g.org===P.pid||OWNER===P.pid)?'<button class="tgt" data-del="'+esc(g.id)+'" style="margin-top:12px;color:var(--red)">ELIMINA QUESTA PARTITA</button>':'')+'<label style="display:block;margin:12px 0 6px;color:var(--mut);font-weight:800;font-size:13px">Cronologia dei colpi</label>'+(L.map(x=>`<div style="font-size:14px;padding:3px 0"><span style="color:var(--mut)">${String(Math.floor((x.t.toMillis()-g.st)/60000)).padStart(2,'0')}:${String(Math.floor((x.t.toMillis()-g.st)/1000)%60).padStart(2,'0')}</span> ${esc(nmOf(x.by))} ha colpito ${esc(nmOf(x.target))}</div>`).join('')||'<p>Nessun colpo registrato.</p>');
   }catch(x){modal('#tgs',false);err(x)}
   return;
  }
@@ -1062,6 +1093,7 @@ $('#cib').addEventListener('click',async e=>{
  }
 });
 $('#cis').addEventListener('click',e=>{if(e.target.id==='cis')modal('#cis',false)});
+$('#gox').onclick=()=>modal('#gov',false);
 $('#bk7').onclick=()=>{unS&&unS();unS=null;unU&&unU();unU=null;US=[];show('gm');drawGM()};
 $('#tgc').onclick=()=>modal('#tgs',false);
 $('#lv_sp').onclick=()=>{
@@ -1093,7 +1125,7 @@ function manualResult(g,R){
 }
 function orgSheet(){
  $('#tgh').textContent='Organizzatore';
- $('#tgl').innerHTML='<button class="tgt" data-act="end">TERMINA PARTITA</button><button class="tgt" data-act="cancel">ANNULLA PARTITA</button><button class="tgt" data-act="audit">Storico correzioni</button><p style="color:var(--mut);margin:10px 0 6px;font-size:13px">Eventi recenti: tocca per correggere (o tieni premuto su un evento del feed)</p>'+SH.slice(-12).reverse().map(s=>`<button class="tgt" data-act="ev" data-id="${esc(s.id)}" style="${s.void?'opacity:.5':''}">${s.void?'('+esc(s.kind||'annullato')+') ':''}${esc(nmOf(s.by))} → ${esc(nmOf(s.target))}</button>`).join('');
+ $('#tgl').innerHTML='<button class="tgt" data-act="end">TERMINA PARTITA</button><button class="tgt" data-act="cancel">ANNULLA PARTITA</button><button class="tgt" data-act="audit">Storico correzioni</button><p style="color:var(--mut);margin:10px 0 6px;font-size:13px">Eventi recenti: tocca per correggere (o tieni premuto su un evento del feed)</p>'+SH.slice(-12).reverse().map(s=>`<button class="tgt" data-act="ev" data-id="${esc(s.id)}" style="${s.void?'opacity:.5':''}">${fClock(s.ms)} ${s.void?'('+esc(s.kind||'annullato')+') ':''}${esc(nmOf(s.by))} → ${esc(nmOf(s.target))}</button>`).join('');
  modal('#tgs',true);
 }
 function evSheet(id){
@@ -1121,6 +1153,8 @@ async function auditSheet(){
  $('#tgl').innerHTML=L.map(x=>`<div style="padding:5px 0;font-size:14px"><span style="color:var(--mut)">${fD(x.at&&x.at.toMillis?x.at.toMillis():0)}</span> ${esc(x.text)}</div>`).join('')||'<p>Nessuna correzione.</p>';
 }
 $('#lv_o').onclick=orgSheet;
+$('#lv_fa').onclick=allEvents;
+$('#lv_fd').addEventListener('click',e=>{const r=e.target.closest('[data-ev]'),g=curGame();if(r&&g&&g.organizerPid===P.pid)evSheet(r.dataset.ev)});
 let lpT=null;
 $('#lv_fd').addEventListener('pointerdown',e=>{
  const r=e.target.closest('[data-ev]'),g=curGame();if(!r||!g||g.organizerPid!==P.pid)return;
@@ -1131,6 +1165,7 @@ $('#tgl').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,g=curGame(),base=`groups/${G.id}/games/${CUR}`;
  try{
+  if(d.del){if(!confirm('Eliminare questa partita? Statistiche, crediti e oggetti collegati verranno ricalcolati.'))return;await FB.d.doc(`groups/${G.id}/games/${d.del}`).delete();modal('#tgs',false);toast('Partita eliminata: statistiche e classifiche aggiornate');return}
   if(d.act==='ev'){evSheet(d.id);return}
   if(d.act==='audit'){await auditSheet();return}
   if(d.act==='end'){endSheet();return}
@@ -1209,7 +1244,7 @@ const ITEMS=[
  {id:'MONEY_MAKER_2',n:'MONEY MAKER II',p:2500,dur:0,dt:'Per tutta la partita',s:'Moltiplica ×4 i crediti ottenuti per kill e piazzamento.',h:'Si attiva da solo all\'inizio. I crediti si accreditano a fine partita; il moltiplicatore non cambia kill, morti o classifica.',l:'Massimo un MONEY MAKER equipaggiato, non cumulabile. Non moltiplica jackpot, bottini e premi speciali.',k:GEN,tag:'Prezzo provvisorio'},
  {id:'MONEY_MAKER_3',n:'MONEY MAKER III',p:4000,dur:0,dt:'Per tutta la partita',s:'Moltiplica ×10 i crediti ottenuti per kill e piazzamento.',h:'Si attiva da solo all\'inizio. I crediti si accreditano a fine partita; il moltiplicatore non cambia kill, morti o classifica.',l:'Massimo un MONEY MAKER equipaggiato, non cumulabile. Non moltiplica jackpot, bottini e premi speciali.',k:GEN,tag:'Prezzo provvisorio'},
  {id:'ESCAPE',n:'ESCAPE',p:450,dur:0,dt:'Istantaneo',s:'Abbandoni la partita conservando tutti gli altri oggetti equipaggiati.',h:'Attivazione manuale mentre sei ancora vivo: esci definitivamente dalla partita (non puoi rientrare né vincere), conservi tutti gli altri oggetti portati e perdi solo la copia di ESCAPE usata.',l:'Non utilizzabile durante la fuga di GOLDEN TICKET.',k:GEN},
- {id:'NUKE',n:'NUKE',p:30000,dur:0,dt:'Armato fino al primo colpo valido (nessuna scadenza)',s:'Con un solo colpo elimina il bersaglio, anche nel Deathmatch.',h:'Attivazione manuale: resta armato fino al primo colpo valido. Il bersaglio è eliminato all\'istante, non può rientrare e perde tutti gli oggetti portati in partita, anche quelli non utilizzati (non quelli rimasti nella BAG).',l:'Un solo utilizzo per copia. Gli scudi attivi del bersaglio valgono come per un normale colpo (regola provvisoria).',k:GEN,tag:'Regole provvisorie'},
+ {id:'NUKE',n:'NUKE',p:30000,dur:0,dt:'Armato fino al primo colpo valido (nessuna scadenza)',s:'Con un solo colpo elimina il bersaglio, anche nel Deathmatch.',h:'Attivazione manuale: resta armato fino al primo colpo valido. Il bersaglio è eliminato all\'istante, senza subire effetti da scudi o difese, non può rientrare e perde tutti gli oggetti portati in partita, anche quelli non utilizzati (non quelli rimasti nella BAG).',l:'Un solo utilizzo per copia. Ignora IMMUNITY, scudi e riflessi: nessuna difesa la ferma.',k:GEN},
  {id:'INVISIBILITY',n:'INVISIBILITY',p:250,dur:0,dt:'—',s:'Nasconde la posizione agli avversari.',h:'Funzionerà quando verrà introdotto il GPS.',l:'Non ancora acquistabile: arriverà con il GPS.',k:'Richiede il GPS.',tag:'In arrivo con il GPS',soon:true}
 ];
 let CFGI={},OWNER=undefined,PUR=[],unEc=[],QTY={},buyLock=false,CURIT=null;
@@ -1232,7 +1267,7 @@ const lostOf=(pid,id)=>EG.reduce((a,g)=>{
  return a+Math.max(c,stolen);
 },0);
 const gainOf=(pid,id)=>EG.reduce((a,g)=>{const x=g.result.table[pid];return a+(x?nOf(x.gai,id):0)},0);
-const owned=(pid,id)=>PUR.filter(x=>x.pid===pid&&x.item===id).reduce((a,x)=>a+x.qty,0)-lostOf(pid,id)+gainOf(pid,id);
+const owned=(pid,id)=>PUR.filter(x=>x.pid===pid&&x.item===id).reduce((a,x)=>a+x.qty,0)-lostOf(pid,id)+gainOf(pid,id)+trItem(pid,id);
 const committed=(pid,id,except)=>{const open=new Set(GM.map(x=>x.id));return PLS.filter(x=>x.pid===pid&&open.has(x.game)&&x.game!==except).reduce((a,x)=>a+x.equip.filter(i=>i===id).length,0)};
 const sc=n=>Math.round(n).toLocaleString('it-IT')+' SC';
 function watchEcon(){
@@ -1246,6 +1281,7 @@ function refreshEcon(){
  if($('#store').classList.contains('on'))drawStore();
  if($('#bag').classList.contains('on'))drawBag();
  if($('#itm').classList.contains('on'))drawItem();
+ if($('#mkt').classList.contains('on'))drawMkt();
 }
 function itemCard(id,showOwned){
  const e=eff(id),b=P.pid?bal(P.pid):0,miss=Math.max(0,e.p-b),lk=miss>0||e.soon,n=P.pid?owned(P.pid,id):0;
@@ -1322,6 +1358,146 @@ $('#admb').addEventListener('click',async e=>{
   if(f==='n')o.names[id]=v.slice(0,30);else if(f==='s')o.descs[id]=v.slice(0,200);else if(f==='p')o.prices[id]=Math.max(0,Math.round(+v)||0);else if(f==='dur')o.durs[id]=Math.max(1,Math.round(+v)||1)});
  try{await FB.d.doc('config/items').set(o);toast('Modifiche salvate')}catch(x){err(x)}
 });
+
+/* MARKET tra giocatori (economia basata sulla fiducia: saldi e oggetti si calcolano dai registri) */
+let MK=[],TR=[],unMk=[],MT='m',mkKind='sale',MKF={};
+function watchMarket(){
+ unMk.forEach(f=>f());unMk=[];MK=[];TR=[];if(!G)return;
+ unMk.push(FB.d.collection(`groups/${G.id}/market`).onSnapshot(q=>{MK=q.docs.map(d=>({id:d.id,...d.data()}));refreshEcon();if($('#mkt').classList.contains('on'))drawMkt()},err));
+ unMk.push(FB.d.collection(`groups/${G.id}/trades`).onSnapshot(q=>{TR=q.docs.map(d=>{const x=d.data();return{id:d.id,...x,ms:x.t&&x.t.toMillis?x.t.toMillis():0}});refreshEcon();if($('#mkt').classList.contains('on'))drawMkt()},err));
+}
+const trCred=pid=>TR.reduce((a,t)=>a+(t.a===pid?t.pay:0)-(t.b===pid?t.pay:0),0);
+const trItem=(pid,id)=>TR.reduce((a,t)=>{let d=0;if(t.giveA&&t.giveA.item===id){if(t.b===pid)d+=t.giveA.qty;if(t.a===pid)d-=t.giveA.qty}if(t.giveB&&t.giveB.item===id){if(t.a===pid)d+=t.giveB.qty;if(t.b===pid)d-=t.giveB.qty}return a+d},0);
+const reserved=(pid,id)=>MK.filter(m=>m.status==='open'&&m.seller===pid&&m.give.item===id).reduce((a,m)=>a+m.give.qty,0);
+const avail=(pid,id,exceptGame)=>owned(pid,id)-committed(pid,id,exceptGame)-reserved(pid,id);
+const nP=p=>esc(nmOf(p));
+function askTxt(m){
+ if(m.kind==='sale')return sc(m.pay);
+ const a=m.ask?esc(eff(m.ask.item).n)+' ×'+m.ask.qty:'';
+ return a+(m.pay>0?' + '+sc(m.pay):m.pay<0?' (aggiungo '+sc(-m.pay)+')':'');
+}
+function mkRow(m){
+ const e=eff(m.give.item);
+ return`<div class="card" data-m="${esc(m.id)}" style="margin:0 0 10px;cursor:pointer"><div style="display:flex;gap:12px;align-items:center">${iconOf(m.give.item,48)}<div style="flex:1"><b>${esc(e.n)} ×${m.give.qty}</b><div style="color:var(--mut);font-size:13px">${nP(m.seller)}${m.to?' → '+nP(m.to):''}</div></div><div style="text-align:right;color:var(--gold);font-weight:900">${m.kind==='sale'?sc(m.pay):'⇄'}</div></div>${m.kind==='swap'?`<div style="margin-top:6px;font-size:13.5px">Chiede: ${askTxt(m)}</div>`:''}</div>`;
+}
+function trLine(t){
+ const me=P.pid,gi=t.giveA?esc(eff(t.giveA.item).n)+' ×'+t.giveA.qty:'',gb=t.giveB?esc(eff(t.giveB.item).n)+' ×'+t.giveB.qty:'';
+ let txt;
+ if(t.kind==='gift')txt=t.a===me?`Hai regalato ${gi} a ${nP(t.b)}`:`${nP(t.a)} ti ha regalato ${gi}`;
+ else if(t.kind==='sale')txt=t.a===me?`Hai venduto ${gi} a ${nP(t.b)} per ${sc(t.pay)}`:`Hai comprato ${gi} da ${nP(t.a)} per ${sc(t.pay)}`;
+ else txt=t.a===me?`Scambio con ${nP(t.b)}: dai ${gi}, ricevi ${gb}${t.pay?(t.pay>0?' + '+sc(t.pay):' − '+sc(-t.pay)):''}`:`Scambio con ${nP(t.a)}: dai ${gb}, ricevi ${gi}${t.pay?(t.pay>0?' − '+sc(t.pay):' + '+sc(-t.pay)):''}`;
+ return`<div class="lr" style="cursor:default"><span class="nn" style="font-weight:700;font-size:14.5px">${txt}<small style="display:block;color:var(--mut)">${t.ms?fD(t.ms):''}</small></span></div>`;
+}
+function drawMkt(){
+ const me=P.pid,b=$('#mkb'),ch=(a,o,cur)=>`<div class="chips">${o.map(([v,l])=>`<button class="chip ${v===cur?'on':''}" data-${a}="${v}">${l}</button>`).join('')}</div>`;
+ const open=MK.filter(m=>m.status==='open');
+ let h=`<div class="card" style="margin-top:0"><label>Il tuo saldo</label><div style="font:900 26px inherit;color:var(--gold)">${sc(bal(me))}</div></div><div class="btns" style="margin-bottom:12px"><button class="btn" id="mk_new">NUOVA OFFERTA</button><button class="btn ghost" id="mk_gift">REGALA</button></div>`;
+ h+=ch('mt',[['m','Mercato'],['o','Le mie offerte'],['p','Proposte di scambio'],['r','Regali ricevuti'],['h','Storico']],MT);
+ let L=[];
+ if(MT==='m'){L=open.filter(m=>m.seller!==me&&!m.to).map(mkRow);h+=L.join('')||'<div class="card"><p style="margin:0">Nessuna offerta in vendita al momento.</p></div>'}
+ else if(MT==='o'){L=open.filter(m=>m.seller===me).map(mkRow);h+=L.join('')||'<div class="card"><p style="margin:0">Non hai offerte aperte.</p></div>'}
+ else if(MT==='p'){L=open.filter(m=>m.to===me&&m.seller!==me).map(mkRow);h+=L.join('')||'<div class="card"><p style="margin:0">Nessuna proposta di scambio per te.</p></div>'}
+ else if(MT==='r'){L=TR.filter(t=>t.kind==='gift'&&t.b===me).sort((x,y)=>y.ms-x.ms).map(trLine);h+='<div class="card" style="margin-top:0">'+(L.join('')||'<p style="margin:0">Nessun regalo ricevuto.</p>')+'</div>'}
+ else{L=TR.filter(t=>t.a===me||t.b===me).sort((x,y)=>y.ms-x.ms).map(trLine);h+='<div class="card" style="margin-top:0">'+(L.join('')||'<p style="margin:0">Nessuna operazione.</p>')+'</div>'}
+ b.innerHTML=h;
+}
+function openMkt(){
+ if(!FB||!P.pid){whyNoProfile().then(toast);return}
+ if(!G){toast('Entra prima in un gruppo da LOBBY');return}
+ show('mkt');drawMkt();
+}
+function openMk(id){
+ const m=MK.find(x=>x.id===id);if(!m)return;
+ const me=P.pid,e=eff(m.give.item),mine=m.seller===me,b=bal(me);
+ let miss='',ok=m.status==='open';
+ if(!mine&&m.kind==='sale'&&b<m.pay){miss='Ti mancano '+sc(m.pay-b);ok=false}
+ if(!mine&&m.kind==='swap'){
+  if(m.ask&&avail(me,m.ask.item)<m.ask.qty){miss='Non hai '+esc(eff(m.ask.item).n)+' ×'+m.ask.qty+' disponibili';ok=false}
+  else if(m.pay>0&&b<m.pay){miss='Ti mancano '+sc(m.pay-b);ok=false}
+  else if(m.pay<0&&bal(m.seller)<-m.pay){miss='Il proponente non ha abbastanza crediti';ok=false}
+ }
+ $('#mkc').innerHTML=`<div style="text-align:center">${iconOf(m.give.item,96)}<h3 style="color:var(--txt);font-size:22px;margin:6px 0 2px">${esc(e.n)} ×${m.give.qty}</h3><div style="color:var(--mut)">${nP(m.seller)}${m.to?' → '+nP(m.to):''}</div><div style="color:var(--gold);font-weight:900;font-size:22px;margin-top:6px">${m.kind==='sale'?sc(m.pay):'Scambio'}</div></div>
+ <div class="card"><label>Descrizione</label><p style="margin:0;color:var(--txt)">${esc(e.s)}</p>${m.kind==='swap'?`<label style="margin-top:10px">Chiede in cambio</label><p style="margin:0;color:var(--txt)">${askTxt(m)}</p>`:''}<label style="margin-top:10px">Disponibilità</label><p style="margin:0;color:var(--txt)">${m.status==='open'?'Disponibile':'Non più disponibile'}</p></div>
+ ${mine?`<button class="btn ghost" id="mk_cancel" data-id="${esc(id)}" style="width:100%">ANNULLA OFFERTA</button>`:`<button class="btn" id="mk_acc" data-id="${esc(id)}" style="width:100%;${ok?'':'opacity:.45'}" ${ok?'':'disabled'}>${ok?(m.kind==='sale'?'ACQUISTA':'ACCETTA SCAMBIO'):'🔒 '+(m.kind==='sale'?'ACQUISTA':'ACCETTA SCAMBIO')}</button>${miss?`<p style="text-align:center;color:var(--red);font-weight:800;margin:8px 0 0">${miss}</p>`:''}`}
+ <button class="btn ghost" id="mk_x" style="width:100%;margin-top:10px">CHIUDI</button>`;
+ modal('#mks',true);
+}
+function drawMkc(){
+ const me=P.pid,mine=ITEMS.filter(x=>avail(me,x.id)>0),k=mkKind,others=MB.filter(m=>m.pid!==me);
+ if(!MKF.item||!mine.some(x=>x.id===MKF.item))MKF.item=(mine[0]||{}).id;
+ if(!MKF.qty)MKF.qty=1;if(!MKF.aitem)MKF.aitem=ITEMS[0].id;if(!MKF.aqty)MKF.aqty=1;
+ const mx=MKF.item?avail(me,MKF.item):0;MKF.qty=Math.min(Math.max(1,MKF.qty),Math.max(1,mx));
+ const sel=(id,list,cur,lab)=>`<select class="sel" id="${id}">${list.map(x=>`<option value="${esc(x.v)}" ${x.v===cur?'selected':''}>${esc(x.l)}</option>`).join('')}</select>`;
+ const itOpts=mine.map(x=>({v:x.id,l:eff(x.id).n+' (hai '+avail(me,x.id)+')'}));
+ const stp=(id,v)=>`<div class="stp" style="margin-bottom:10px"><button data-mq="${id}" data-d="-1">−</button><b>${v}</b><button data-mq="${id}" data-d="1">+</button></div>`;
+ let h=`<h3 style="color:var(--aqua)">Nuova operazione</h3><div class="seg" id="mk_seg" style="margin-bottom:12px">${[['sale','Vendi'],['swap','Scambia'],['gift','Regala']].map(([v,l])=>`<button data-mk="${v}" class="${v===k?'on':''}">${l}</button>`).join('')}</div>`;
+ if(!mine.length)h+='<p>Non hai oggetti disponibili da offrire.</p>';
+ else{
+  h+=`<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">Oggetto che dai</label>${sel('mk_i',itOpts,MKF.item)}<label style="display:block;color:var(--mut);font-size:13px;margin:4px 0">Quantità</label>${stp('qty',MKF.qty)}`;
+  if(k==='sale')h+='<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">Prezzo richiesto (SC)</label><input id="mk_p" type="number" inputmode="numeric" placeholder="Es. 500">';
+  if(k==='swap')h+=`<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">Oggetto che chiedi</label>${sel('mk_a',ITEMS.map(x=>({v:x.id,l:eff(x.id).n})),MKF.aitem)}<label style="display:block;color:var(--mut);font-size:13px;margin:4px 0">Quantità richiesta</label>${stp('aqty',MKF.aqty)}<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">Crediti in più (SC, facoltativo)</label><div class="seg" style="margin-bottom:8px">${[['ask','Chiedo'],['add','Aggiungo']].map(([v,l])=>`<button data-ms="${v}" class="${(MKF.sign||'ask')===v?'on':''}">${l}</button>`).join('')}</div><input id="mk_c" type="number" inputmode="numeric" placeholder="0"><label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">A chi (facoltativo)</label>${sel('mk_t',[{v:'',l:'Chiunque'},...others.map(m=>({v:m.pid,l:m.name}))],MKF.to||'')}`;
+  if(k==='gift')h+=`<label style="display:block;color:var(--mut);font-size:13px;margin-bottom:4px">A chi regali</label>${sel('mk_t',others.map(m=>({v:m.pid,l:m.name})),MKF.to||(others[0]||{}).pid)}`;
+  h+=`<button class="btn" id="mk_go" style="width:100%;margin-top:6px">${k==='gift'?'REGALA ORA':'PUBBLICA OFFERTA'}</button>`;
+ }
+ h+='<button class="btn ghost" id="mk_x" style="width:100%;margin-top:10px">ANNULLA</button><p style="font-size:12.5px;margin-top:10px">Gli oggetti messi in vendita o in scambio sono riservati e non si possono usare in partita finché l\'offerta è aperta.</p>';
+ $('#mkc').innerHTML=h;
+}
+function openMkc(k){mkKind=k||'sale';MKF={};drawMkc();modal('#mks',true)}
+$('#mkb').addEventListener('click',e=>{
+ const c=e.target.closest('[data-mt]');if(c){MT=c.dataset.mt;drawMkt();return}
+ const r=e.target.closest('[data-m]');if(r){openMk(r.dataset.m);return}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='mk_new')openMkc('sale');else if(b.id==='mk_gift')openMkc('gift');
+});
+$('#mkc').addEventListener('change',e=>{
+ if(e.target.id==='mk_i'){MKF.item=e.target.value;MKF.qty=1;drawMkc()}
+ else if(e.target.id==='mk_a'){MKF.aitem=e.target.value}
+ else if(e.target.id==='mk_t'){MKF.to=e.target.value}
+});
+$('#mkc').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const me=P.pid,base=`groups/${G.id}`;
+ if(b.id==='mk_x'){modal('#mks',false);return}
+ if(b.dataset.mk){mkKind=b.dataset.mk;drawMkc();return}
+ if(b.dataset.ms){MKF.sign=b.dataset.ms;drawMkc();return}
+ if(b.dataset.mq){const id=b.dataset.mq,d=+b.dataset.d;if(id==='qty')MKF.qty=Math.min(avail(me,MKF.item),Math.max(1,(MKF.qty||1)+d));else MKF.aqty=Math.min(100,Math.max(1,(MKF.aqty||1)+d));drawMkc();return}
+ if(b.id==='mk_cancel'){try{await FB.d.doc(`${base}/market/${b.dataset.id}`).update({status:'cancelled'});modal('#mks',false);toast('Offerta annullata: gli oggetti sono di nuovo disponibili')}catch(x){err(x)}return}
+ if(b.id==='mk_acc'){
+  if(buyLock)return;buyLock=true;setTimeout(()=>buyLock=false,1500);
+  const m=MK.find(x=>x.id===b.dataset.id);if(!m||m.status!=='open'){toast('Offerta non più disponibile');return}
+  try{
+   const bt=FB.d.batch();
+   bt.set(FB.d.doc(`${base}/trades/${m.id}`),{kind:m.kind,a:m.seller,b:me,giveA:m.give,giveB:m.ask||null,pay:m.pay,listing:m.id,t:SV()});
+   bt.update(FB.d.doc(`${base}/market/${m.id}`),{status:'sold',buyer:me,soldAt:SV()});
+   await bt.commit();modal('#mks',false);toast(m.kind==='sale'?'Acquisto completato':'Scambio completato');if(navigator.vibrate)navigator.vibrate(20);
+  }catch(x){err(x)}
+  return;
+ }
+ if(b.id==='mk_go'){
+  if(buyLock)return;
+  const it=MKF.item,q=MKF.qty||1;
+  if(!it||avail(me,it)<q){toast('Oggetti non disponibili');return}
+  buyLock=true;setTimeout(()=>buyLock=false,1500);
+  try{
+   if(mkKind==='gift'){
+    const to=($('#mk_t')||{}).value;if(!to){toast('Scegli a chi regalare');return}
+    await FB.d.collection(`${base}/trades`).add({kind:'gift',a:me,b:to,giveA:{item:it,qty:q},giveB:null,pay:0,listing:null,t:SV()});
+    modal('#mks',false);toast('Regalo inviato');return;
+   }
+   if(mkKind==='sale'){
+    const p=Math.round(+$('#mk_p').value);if(!(p>=0)||$('#mk_p').value===''){toast('Inserisci il prezzo');return}
+    await FB.d.collection(`${base}/market`).add({kind:'sale',seller:me,give:{item:it,qty:q},ask:null,pay:p,to:null,status:'open',createdAt:SV()});
+   }else{
+    const c=Math.max(0,Math.round(+($('#mk_c').value||0))),pay=(MKF.sign||'ask')==='add'?-c:c,to=$('#mk_t').value||null,ai=($('#mk_a')||{}).value||MKF.aitem;
+    if(ai===it&&!c){toast('Scegli un oggetto diverso da quello che dai');return}
+    await FB.d.collection(`${base}/market`).add({kind:'swap',seller:me,give:{item:it,qty:q},ask:{item:ai,qty:MKF.aqty||1},pay,to,status:'open',createdAt:SV()});
+   }
+   modal('#mks',false);toast('Offerta pubblicata');
+  }catch(x){err(x)}
+ }
+});
+$('#mks').addEventListener('click',e=>{if(e.target.id==='mks')modal('#mks',false)});
+$('#bk12').onclick=()=>home();
 boot();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>

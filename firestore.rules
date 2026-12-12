@@ -106,6 +106,57 @@ service cloud.firestore {
       }
 
       // Partite del gruppo
+      // MARKET tra giocatori del gruppo (fiducia tra amici: saldi e oggetti si calcolano dai registri)
+      match /market/{lid} {
+        allow read: if signed() && isMember(gid);
+        allow create: if signed() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['kind', 'seller', 'give', 'ask', 'pay', 'to', 'status', 'createdAt'])
+          && request.resource.data.kind in ['sale', 'swap']
+          && request.resource.data.seller == myPid()
+          && request.resource.data.status == 'open'
+          && request.resource.data.give.item in defPrices().keys()
+          && request.resource.data.give.qty is int
+          && request.resource.data.give.qty >= 1 && request.resource.data.give.qty <= 100
+          && request.resource.data.pay is int
+          && request.resource.data.createdAt == request.time;
+        allow update: if signed() && isMember(gid) && resource.data.status == 'open'
+          && ((resource.data.seller == myPid()
+               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+               && request.resource.data.status == 'cancelled')
+              || (resource.data.seller != myPid()
+               && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'buyer', 'soldAt'])
+               && request.resource.data.status == 'sold'
+               && request.resource.data.buyer == myPid()
+               && existsAfter(/databases/$(db)/documents/groups/$(gid)/trades/$(lid))));
+        allow delete: if false;
+      }
+
+      match /trades/{tid} {
+        allow read: if signed() && isMember(gid);
+        allow create: if signed() && isMember(gid)
+          && request.resource.data.keys().hasOnly(['kind', 'a', 'b', 'giveA', 'giveB', 'pay', 'listing', 't'])
+          && request.resource.data.t == request.time
+          && request.resource.data.a != request.resource.data.b
+          && request.resource.data.giveA.item in defPrices().keys()
+          && request.resource.data.giveA.qty is int && request.resource.data.giveA.qty >= 1
+          && ((request.resource.data.kind == 'gift'
+               && request.resource.data.a == myPid()
+               && request.resource.data.giveB == null
+               && request.resource.data.pay == 0)
+              || (request.resource.data.kind in ['sale', 'swap']
+               && request.resource.data.b == myPid()
+               && request.resource.data.listing == tid
+               && !exists(/databases/$(db)/documents/groups/$(gid)/trades/$(tid))
+               && get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.status == 'open'
+               && get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.seller == request.resource.data.a
+               && get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.give == request.resource.data.giveA
+               && get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.ask == request.resource.data.giveB
+               && get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.pay == request.resource.data.pay
+               && (get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.to == null
+                   || get(/databases/$(db)/documents/groups/$(gid)/market/$(tid)).data.to == myPid())));
+        allow update, delete: if false;
+      }
+
       match /games/{gameId} {
         allow read: if signed() && isMember(gid);
         allow create: if signed() && isMember(gid)
@@ -126,7 +177,12 @@ service cloud.firestore {
           && resource.data.status == 'live'
           && request.resource.data.status == 'ended'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'endedAt', 'result']);
-        allow delete: if false;
+        // eliminazione di partite concluse o annullate: organizzatore o proprietario dell'app
+        allow delete: if signed()
+          && resource.data.status in ['ended', 'cancelled']
+          && (resource.data.organizerPid == myPid()
+              || (exists(/databases/$(db)/documents/config/owner)
+                  && get(/databases/$(db)/documents/config/owner).data.pid == myPid()));
 
         match /players/{pid} {
           allow read: if signed() && isMember(gid);
