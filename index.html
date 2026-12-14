@@ -139,7 +139,7 @@ body.sale .wi[data-n="Store"]::after{content:"SALDI";position:absolute;right:14p
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 28</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 29</div>
   </div>
 </section>
 
@@ -297,7 +297,7 @@ function Wheel(el,items,onSel,onTap){
    n.style.filter=ad>.8?`blur(${(ad*.5).toFixed(1)}px)`:'none';
    n.classList.toggle('on',i===cur);
   }
-  if(cur!==sel){sel=cur;if(navigator.vibrate)navigator.vibrate(6);onSel(items[cur],cur)}
+  if(cur!==sel){sel=cur;if(navigator.vibrate)navigator.vibrate(6);try{onSel(items[cur],cur)}catch(e){console.error(e)}}
  }
  function tick(){
   if(!drag){
@@ -378,7 +378,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 28';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 29';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -395,7 +395,7 @@ $('#scb').onclick=async()=>{
 
 /* menu principale */
 let m;
-Wheel($('#w1'),MENU,it=>{m=it;document.documentElement.style.setProperty('--acc',it.c);$('#i1').textContent=it.i;$('#d1').textContent=it.d;paintSale()},()=>$('#go1').click());
+Wheel($('#w1'),MENU,it=>{m=it;document.documentElement.style.setProperty('--acc',it.c);$('#i1').textContent=it.i;$('#d1').textContent=it.d;try{paintSale()}catch(e){}},()=>$('#go1').click());
 $('#go1').onclick=()=>{
  if(m.n==='Gioca'){show('modes');document.documentElement.style.setProperty('--acc',md.c)}
  else if(m.n==='Impostazioni')sett();
