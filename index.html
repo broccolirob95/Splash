@@ -139,7 +139,7 @@ body.sale .wi[data-n="Store"]::after{content:"SALDI";position:absolute;right:14p
     <div class="ico" id="i1"></div>
     <p id="d1"></p>
     <div class="btns"><button class="btn" id="go1">ENTRA</button></div>
-    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 29</div>
+    <div style="margin-top:10px;font-size:11px;color:var(--mut);opacity:.7">versione 30</div>
   </div>
 </section>
 
@@ -378,7 +378,7 @@ $('#obrg').onclick=async()=>{
 function sett(){
  $('#sn').value=P.name;$('#sc').textContent='••••-••••-••••';
  $('#sst').textContent=FB?(navigator.onLine?'Online · dati sincronizzati':'Offline · riconnessione automatica'):'Modalità locale · '+FBWHY;
- $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 29';ownerCard();
+ $('#sst').textContent+=' · '+(P.pid?'profilo online caricato':'profilo online NON caricato')+' · versione 30';ownerCard();
  show('sett');
 }
 $('#me').onclick=sett;
@@ -1115,7 +1115,16 @@ function drawSt(){
 }
 async function delGame(id){
  if(!confirm('Eliminare questa partita?\n\nPremi, oggetti usati o persi, kill, K/D e statistiche collegati vengono annullati come se la partita non fosse mai esistita.'))return;
- try{await FB.d.doc(`groups/${G.id}/games/${id}`).delete();modal('#tgs',false);toast('Partita eliminata: tutto è stato ricalcolato')}catch(x){err(x)}
+ const g=EG.find(x=>x.id===id)||{};
+ try{
+  await FB.d.doc(`groups/${G.id}/games/${id}`).delete();
+  modal('#tgs',false);toast('Partita eliminata: tutto è stato ricalcolato');
+ }catch(x){
+  if(x&&x.code==='permission-denied'){
+   const mine=(g.org===P.pid),own=(OWNER&&OWNER===P.pid);
+   toast(!mine&&!own?'Non puoi eliminarla: l\'organizzatore è '+nmOf(g.org)+'. Solo lui o il proprietario dell\'app (Impostazioni → Diventa proprietario) possono farlo.':'Le regole di Firebase non sono aggiornate: incolla di nuovo firestore.rules in Firestore → Regole e premi Pubblica.');
+  }else err(x);
+ }
 }
 $('#sb').addEventListener('click',async e=>{
  const dl=e.target.closest('[data-del]');if(dl){delGame(dl.dataset.del);return}
@@ -1219,7 +1228,7 @@ $('#tgl').onclick=async e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset,g=curGame(),base=`groups/${G.id}/games/${CUR}`;
  try{
-  if(d.del){if(!confirm('Eliminare questa partita? Statistiche, crediti e oggetti collegati verranno ricalcolati.'))return;await FB.d.doc(`groups/${G.id}/games/${d.del}`).delete();modal('#tgs',false);toast('Partita eliminata: statistiche e classifiche aggiornate');return}
+  if(d.del){await delGame(d.del);return}
   if(d.act==='ev'){evSheet(d.id);return}
   if(d.act==='audit'){await auditSheet();return}
   if(d.act==='end'){endSheet();return}
