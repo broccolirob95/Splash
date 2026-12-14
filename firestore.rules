@@ -20,6 +20,16 @@ service cloud.firestore {
         : defPrices()[item];
     }
 
+    function salePct() {
+      return (exists(/databases/$(db)/documents/config/items)
+              && ('sale' in get(/databases/$(db)/documents/config/items).data)
+              && get(/databases/$(db)/documents/config/items).data.sale.on == true)
+        ? get(/databases/$(db)/documents/config/items).data.sale.pct : 0;
+    }
+    function finalPrice(item) {
+      return math.round(itemPrice(item) * (100 - salePct()) / 100);
+    }
+
     function isMember(gid) {
       return exists(/databases/$(db)/documents/groups/$(gid)/members/$(myPid()));
     }
@@ -70,7 +80,7 @@ service cloud.firestore {
           && request.resource.data.item in defPrices().keys()
           && request.resource.data.qty is int
           && request.resource.data.qty >= 1 && request.resource.data.qty <= 50
-          && request.resource.data.unit == itemPrice(request.resource.data.item)
+          && request.resource.data.unit == finalPrice(request.resource.data.item)
           && request.resource.data.t == request.time;
         allow update, delete: if false;
       }
@@ -279,7 +289,11 @@ service cloud.firestore {
       allow write: if signed()
         && exists(/databases/$(db)/documents/config/owner)
         && get(/databases/$(db)/documents/config/owner).data.pid == myPid()
-        && request.resource.data.keys().hasOnly(['names', 'prices', 'durs', 'descs']);
+        && request.resource.data.keys().hasOnly(['names', 'prices', 'durs', 'descs', 'sale'])
+        && (!('sale' in request.resource.data)
+            || (request.resource.data.sale.on is bool
+                && request.resource.data.sale.pct is int
+                && request.resource.data.sale.pct >= 0 && request.resource.data.sale.pct <= 90));
     }
   }
 }
